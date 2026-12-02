@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Praktikum Minggu 7 – Data Quality & DataOps (Firebase Full)</title>
+  <style>
+    :root {
+      --bg: #f3f6f6;
+      --card: #fff;
+      --ink: #16252b;
+      --mut: #5b6b72;
+      --line: #cfdadd;
+      --ac: #00838f;
+      --ok: #2f855a;
+      --bad: #c53030;
+      --warn: #b7791f;
+      --code: #eaf1f2;
+      color-scheme: light
+    }
+
+    @media(prefers-color-scheme:dark) {
+      :root {
+        --bg: #0f1a1e;
+        --card: #162429;
+        --ink: #e6eef0;
+        --mut: #9fb1b7;
+        --line: #2c4047;
+        --ac: #4dd0e1;
+        --ok: #68d391;
+        --bad: #fc8181;
+        --warn: #ecc94b;
+        --code: #1d3037;
+        color-scheme: dark
+      }
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, "Segoe UI", sans-serif
+    }
+
+    header {
+      padding: 20px 24px;
+      border-bottom: 3px solid var(--ac)
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px
+    }
+
+    header p {
+      margin: 4px 0 0;
+      color: var(--mut);
+      font-size: 14px
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 16px
+    }
+
+    .cfg {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 12px;
+      border-radius: 6px
+    }
+
+    label {
+      font-size: 13px;
+      color: var(--mut);
+      display: block
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 7px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 4px;
+      font: inherit
+    }
+
+    textarea {
+      font: 13px/1.4 Consolas, monospace;
+      min-height: 110px
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 14px 0 0
+    }
+
+    nav button {
+      border: 1px solid var(--line);
+      border-bottom: none;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 6px 6px 0 0;
+      cursor: pointer;
+      font: inherit
+    }
+
+    nav button.on {
+      background: var(--card);
+      border-top: 3px solid var(--ac);
+      font-weight: 600
+    }
+
+    section {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 18px;
+      border-radius: 0 6px 6px 6px
+    }
+
+    section.on {
+      display: block
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      color: var(--ac)
+    }
+
+    h3 {
+      font-size: 16px;
+      margin: 16px 0 4px
+    }
+
+    button.go {
+      background: var(--ac);
+      color: #fff;
+      border: 0;
+      padding: 8px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      font: inherit;
+      margin: 6px 6px 6px 0
+    }
+
+    button.go.alt {
+      background: transparent;
+      color: var(--ac);
+      border: 1px solid var(--ac)
+    }
+
+    @media(prefers-color-scheme:dark) {
+      button.go {
+        color: #04242a
+      }
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid var(--warn)
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+      margin-top: 8px
+    }
+
+    td,
+    th {
+      border: 1px solid var(--line);
+      padding: 6px 9px;
+      text-align: left
+    }
+
+    th {
+      background: var(--code)
+    }
+
+    .ok {
+      color: var(--ok);
+      font-weight: 600
+    }
+
+    .bad {
+      color: var(--bad);
+      font-weight: 600
+    }
+
+    .warn {
+      color: var(--warn);
+      font-weight: 600
+    }
+
+    pre,
+    code {
+      background: var(--code);
+      font: 13px Consolas, monospace
+    }
+
+    pre {
+      padding: 10px;
+      overflow: auto;
+      border-radius: 4px
+    }
+
+    code {
+      padding: 1px 4px
+    }
+
+    .log {
+      background: var(--code);
+      padding: 10px;
+      border-radius: 4px;
+      font: 13px/1.6 Consolas, monospace;
+      min-height: 60px;
+      white-space: pre-wrap
+    }
+
+    .box {
+      border-left: 5px solid var(--ac);
+      background: var(--code);
+      padding: 8px 12px;
+      margin: 10px 0;
+      border-radius: 4px
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    @media(max-width:700px) {
+      .two {
+        grid-template-columns: 1fr
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Praktikum Minggu 7 – Data Quality, Automated Testing, CI/CD, Observability & Katalog</h1>
+    <p>Data Warehouse (41PP19002) · S1 Sistem Informasi · FST Unipdu · Dosen: Nufan Balafif, S.Kom., MM. · 150 menit ·
+      100% Firebase (Cloud Firestore + Hosting)</p>
+  </header>
+  <main>
+    <div class="cfg">
+      <div><label>Firebase Project ID</label><input id="pid" value="dwh-unipdu-4124031" placeholder="mis. dw-unipdu-nim"></div>
+      <div><label>Web API Key</label><input id="key" placeholder="AIza..."></div>
+      <div><label>Koleksi staging (sumber uji)</label><input id="stg" value="stg_orders"></div>
+      <div><label>Koleksi dimensi</label><input id="dim" value="dim_customers"></div>
+      <div><label>Koleksi gold / marts</label><input id="gold" value="fct_orders"></div>
+    </div>
+    <nav id="nav"></nav>
+
+    <section id="t0">
+      <h2>Panduan & Alur Praktikum</h2>
+      <p>Kelanjutan Minggu 5–6: semua pengujian, gerbang CI/CD, observability, dan katalog dijalankan di browser
+        terhadap <b>Cloud Firestore</b> (REST API), tanpa instalasi dbt atau server. Setiap konsep slide dipetakan ke
+        satu tab:</p>
+      <table>
+        <tr>
+          <th>Tab</th>
+          <th>Konsep slide</th>
+          <th>Setara di dbt</th>
+          <th>Menit</th>
+        </tr>
+        <tr>
+          <td>Setup</td>
+          <td>Silent data corruption (slide 8)</td>
+          <td>—</td>
+          <td>15</td>
+        </tr>
+        <tr>
+          <td>Tests</td>
+          <td>6 dimensi mutu, generic, singular, GX (10–14)</td>
+          <td><code>schema.yml</code>, <code>tests/</code>, dbt-expectations</td>
+          <td>40</td>
+        </tr>
+        <tr>
+          <td>CI/CD</td>
+          <td>Sandbox, gatekeeper, teardown, circuit breaker (16–17, 20)</td>
+          <td>GitHub Actions + <code>dbt build</code></td>
+          <td>35</td>
+        </tr>
+        <tr>
+          <td>Observability</td>
+          <td>5 pilar (15)</td>
+          <td>Monte Carlo / source freshness</td>
+          <td>30</td>
+        </tr>
+        <tr>
+          <td>Katalog</td>
+          <td>Dokumentasi otomatis (18)</td>
+          <td><code>dbt docs generate</code></td>
+          <td>15</td>
+        </tr>
+        <tr>
+          <td>Laporan</td>
+          <td>Studi kasus PBL (22)</td>
+          <td>—</td>
+          <td>15</td>
+        </tr>
+      </table>
+      <h3>Prasyarat Firebase (sekali saja)</h3>
+      <ol>
+        <li>Buka <b>Firebase Console</b> → proyek Minggu 5/6 (atau buat baru) → <b>Firestore Database</b> → Create
+          database (mode test).</li>
+        <li><b>Project settings</b> → salin <b>Project ID</b> dan <b>Web API Key</b> ke kolom di atas.</li>
+        <li>Firestore → <b>Rules</b> (hanya untuk praktikum, batasi tanggal akhir):
+          <pre>rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /{document=**} { allow read, write: if request.time &lt; timestamp.date(2026, 12, 31); }
+  }
+}</pre>
+        </li>
+        <li>Opsional – deploy file ini ke <b>Firebase Hosting</b>: <code>npm i -g firebase-tools</code> →
+          <code>firebase login</code> → <code>firebase init hosting</code> (public = folder berisi index.html) →
+          <code>firebase deploy --only hosting</code>.</li>
+      </ol>
+      <div class="box">Koleksi sistem yang dibuat otomatis: <code>_pipeline</code> (status gerbang),
+        <code>_obs_runs</code> (riwayat observability), <code>_catalog</code> (katalog data),
+        <code>analytics_pr_N</code> (sandbox sementara).</div>
+      <h3>Deliverable (Milestone 3 – unggah ke Canvas)</h3>
+      <ol>
+        <li>Tangkapan layar tab Tests pada data <b>cacat</b> (FAIL) lalu data <b>bersih</b> (PASS semua).</li>
+        <li>Kode test kustom <code>assert_no_duplicate_orders</code> beserta hasilnya.</li>
+        <li>Tangkapan layar tab CI/CD: satu PR <b>BLOCKED</b> dan satu PR <b>MERGED</b>, plus dokumen
+          <code>_pipeline/status</code> di Firebase Console.</li>
+        <li>Tangkapan layar 3 run Observability (bersih, basi, cacat) dan koleksi <code>_obs_runs</code>.</li>
+        <li>Tangkapan layar katalog data dan dokumen di <code>_catalog</code>.</li>
+        <li>Jawaban 3 pertanyaan PBL di tab Laporan.</li>
+      </ol>
+    </section>
+
+    <section id="t1">
+      <h2>Setup – Bangkitkan Data Uji di Firestore</h2>
+      <p>Tombol di bawah menghapus isi koleksi staging & dimensi lalu mengisinya dengan 30 pelanggan dan ±100 pesanan.
+        Pilih skenario:</p>
+      <button class="go" onclick="seed('clean')">Data bersih</button>
+      <button class="go alt" onclick="seed('dirty')">Data cacat (silent corruption)</button>
+      <button class="go alt" onclick="seed('stale')">Data bersih tapi basi (&gt;30 jam)</button>
+      <div class="log" id="seedOut">Belum ada aksi.</div>
+      <h3>Cacat yang disuntikkan pada skenario "cacat"</h3>
+      <ul>
+        <li>5 pesanan terduplikasi (<code>order_id</code> sama, dokumen berbeda – akibat retry)</li>
+        <li>4 <code>customer_id</code> NULL, 3 <code>customer_id</code> yatim (C999)</li>
+        <li>3 status <code>REFUND</code> di luar domain sah</li>
+        <li>2 diskon melebihi total belanja, 2 nominal pencilan 99.999.999</li>
+        <li>2 dokumen membawa kolom baru <code>harga_total</code> (schema drift)</li>
+      </ul>
+      <p>Buka Firebase Console → Firestore dan buktikan sendiri bahwa seluruh dokumen berhasil tertulis ("status hijau")
+        padahal isinya rusak.</p>
+    </section>
+
+    <section id="t2">
+      <h2>Tests – Generic, Singular, dan Gaya Great Expectations</h2>
+      <div class="two">
+        <div><label>Konfigurasi test (setara <code>schema.yml</code>, format JSON)</label><textarea id="tests"
+            style="min-height:230px"></textarea></div>
+        <div><label>Test kustom (setara <code>tests/*.sql</code>): ekspresi JS yang <b>mengembalikan baris
+              pelanggar</b>; PASS jika 0 baris. Variabel <code>r</code> = array baris staging.</label><textarea
+            id="custom" style="min-height:230px">// TUGAS: tulis assert_no_duplicate_orders
+// kembalikan baris yang order_id-nya muncul lebih dari sekali
+r.filter(x => false)</textarea></div>
+      </div>
+      <button class="go" onclick="doTests()">Jalankan semua test</button>
+      <div id="testOut"></div>
+      <div class="box">Tipe tersedia: <code>unique</code>, <code>not_null</code>, <code>accepted_values</code>,
+        <code>relationships</code>, <code>discount_lte_amount</code>, <code>range</code> (min/max), <code>zscore</code>
+        (pencilan statistik). Tambahkan baris JSON sendiri untuk kolom lain.</div>
+    </section>
+
+    <section id="t3">
+      <h2>CI/CD – Gerbang Zero-Defect di Firestore</h2>
+      <p>Simulasi satu Pull Request: salin staging ke sandbox <code>analytics_pr_N</code> → jalankan test → <b>merge</b>
+        (promosi ke gold) hanya jika semua PASS → hapus sandbox (FinOps).</p>
+      <label>Nomor PR</label><input id="pr" type="number" value="124" style="max-width:120px">
+      <button class="go" onclick="doCI()">Jalankan pipeline PR</button>
+      <button class="go alt" onclick="doDash()">Cek dashboard CEO</button>
+      <div class="log" id="ciLog">Menunggu pipeline.</div>
+      <div id="dash"></div>
+      <div class="box">Circuit breaker: gerbang menulis <code>_pipeline/status</code>. Dashboard menampilkan
+        "Maintenance" bila status BLOCKED, bukan angka palsu.</div>
+    </section>
+
+    <section id="t4">
+      <h2>Observability – 5 Pilar</h2>
+      <label>SLA freshness (jam)</label><input id="sla" type="number" value="12" style="max-width:120px">
+      <button class="go" onclick="doObs()">Jalankan snapshot observability</button>
+      <div id="obsOut"></div>
+      <div class="box">Volume & distribusi dibandingkan dengan snapshot sebelumnya di <code>_obs_runs</code>. Jalankan
+        berurutan: bersih → basi → cacat, lalu amati pilar yang berubah.</div>
+    </section>
+
+    <section id="t5">
+      <h2>Katalog Data – Dokumentasi Hidup</h2>
+      <button class="go" onclick="doCat()">Bangkitkan katalog (tulis ke <code>_catalog</code>)</button>
+      <div id="catOut"></div>
+    </section>
+
+    <section id="t6">
+      <h2>Laporan & Studi Kasus PBL (30 menit diskusi)</h2>
+      <div class="box"><b>Kasus:</b> PT BelanjaCepat Mega Retail – retry jaringan memuat transaksi dua kali ke
+        <code>fct_sales</code>. Dashboard CEO: Rp120 Miliar; kas riil Rp60 Miliar.</div>
+      <ol>
+        <li>Mengapa uji <code>unique</code> pada primary key dan observability <i>volume</i> wajib dipasang sebelum
+          lapisan marts? Kaitkan dengan hasil run Anda.</li>
+        <li>Tempel kode test kustom <code>assert_no_duplicate_orders</code> Anda dan bukti baris duplikat yang
+          tertangkap (ID dokumen).</li>
+        <li>Jelaskan bagaimana gerbang CI/CD dan <code>_pipeline/status</code> mencegah insiden ini; usulkan SOP
+          mitigasi 3 langkah.</li>
+      </ol>
+      <h3>Rubrik (Milestone 3)</h3>
+      <table>
+        <tr>
+          <th>Komponen</th>
+          <th>Bobot</th>
+        </tr>
+        <tr>
+          <td>Test generic & kustom benar (FAIL→PASS)</td>
+          <td>30%</td>
+        </tr>
+        <tr>
+          <td>Gerbang CI/CD: BLOCKED & MERGED terbukti</td>
+          <td>25%</td>
+        </tr>
+        <tr>
+          <td>Observability 3 skenario terdokumentasi</td>
+          <td>20%</td>
+        </tr>
+        <tr>
+          <td>Katalog data lengkap</td>
+          <td>10%</td>
+        </tr>
+        <tr>
+          <td>Analisis PBL</td>
+          <td>15%</td>
+        </tr>
+      </table>
+    </section>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const S = { pid: '', key: '', last: null };
+    ['Panduan', 'Setup', 'Tests', 'CI/CD', 'Observability', 'Katalog', 'Laporan'].forEach((n, i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => show(i); b.id = 'b' + i; $('nav').appendChild(b) });
+    function show(i) { for (let k = 0; k < 7; k++) { $('t' + k).classList.toggle('on', k == i); $('b' + k).classList.toggle('on', k == i) } } show(0);
+    $('tests').value = JSON.stringify([{ type: "unique", col: "order_id" }, { type: "not_null", col: "order_id" }, { type: "not_null", col: "customer_id" }, { type: "relationships", col: "customer_id", to: "dim_customers", field: "customer_id" }, { type: "accepted_values", col: "order_status", values: ["placed", "shipped", "delivered"] }, { type: "discount_lte_amount" }, { type: "range", col: "total_amount", min: 1, max: 1000000 }, { type: "zscore", col: "total_amount", z: 3 }], null, 1);
+    try { const o = JSON.parse(localStorage.getItem('w7') || '{}'); $('pid').value = o.p || ''; $('key').value = o.k || '' } catch (e) { }
+    function cv() {
+      S.pid = $('pid').value.trim(); S.key = $('key').value.trim(); try { localStorage.setItem('w7', JSON.stringify({ p: S.pid, k: S.key })) } catch (e) { }
+      if (!S.pid || !S.key) throw new Error('Isi Project ID dan Web API Key terlebih dahulu'); return { stg: $('stg').value.trim(), dim: $('dim').value.trim(), gold: $('gold').value.trim() }
+    }
+    const base = () => `https://firestore.googleapis.com/v1/projects/${S.pid}/databases/(default)/documents`;
+    const nm = (c, id) => `projects/${S.pid}/databases/(default)/documents/${c}/${id}`;
+    const enc = v => v == null ? { nullValue: null } : typeof v === 'number' ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v }) : typeof v === 'boolean' ? { booleanValue: v } : { stringValue: String(v) };
+    const dec = f => { const k = Object.keys(f)[0], v = f[k]; return k === 'nullValue' ? null : (k === 'integerValue' || k === 'doubleValue') ? Number(v) : v };
+    const put = (c, id, o) => ({ update: { name: nm(c, id), fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, enc(v)])) } }), del = (c, id) => ({ delete: nm(c, id) });
+    const strip = ({ _id, ...r }) => r;
+    async function list(c) { let out = [], t = ''; do { const r = await fetch(`${base()}/${c}?pageSize=300&key=${S.key}${t ? '&pageToken=' + t : ''}`), j = await r.json(); if (j.error) throw new Error(j.error.message); (j.documents || []).forEach(d => { const o = { _id: d.name.split('/').pop() }; for (const k in d.fields || {}) o[k] = dec(d.fields[k]); out.push(o) }); t = j.nextPageToken || '' } while (t); return out }
+    async function commit(w) { for (let i = 0; i < w.length; i += 400) { const r = await fetch(`${base()}:commit?key=${S.key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: w.slice(i, i + 400) }) }), j = await r.json(); if (j.error) throw new Error(j.error.message) } }
+    const fail = (el, e) => { el.innerHTML = `<p class="bad">Gagal: ${esc(e.message)}. Periksa Project ID, API Key, dan Rules Firestore.</p>` };
+
+    function gen(mode) {
+      let s = 7; const R = () => (s = s * 16807 % 2147483647) / 2147483647, age = h => new Date(Date.now() - h * 36e5).toISOString();
+      const cs = [...Array(30)].map((_, i) => ({ customer_id: 'C' + String(i + 1).padStart(3, '0'), nama: 'Pelanggan ' + (i + 1), kota: ['Jombang', 'Surabaya', 'Malang', 'Kediri'][i % 4] }));
+      const os = [...Array(100)].map((_, i) => { const a = Math.round(50 + R() * 450) * 1000, id = 'ORD-' + String(i + 1).padStart(4, '0'); return { _id: id, order_id: id, customer_id: cs[Math.floor(R() * 30)].customer_id, order_status: ['placed', 'shipped', 'delivered'][Math.floor(R() * 3)], total_amount: a, total_discount: Math.round(a * R() * 0.1), updated_at: age(mode === 'stale' ? 30 + R() * 5 : R() * 6) } });
+      if (mode === 'dirty') { for (let i = 0; i < 5; i++)os.push({ ...os[i], _id: os[i]._id + '-b' });[5, 6, 7, 8].forEach(i => os[i].customer_id = null);[9, 10, 11].forEach(i => os[i].customer_id = 'C999');[12, 13, 14].forEach(i => os[i].order_status = 'REFUND');[15, 16].forEach(i => os[i].total_discount = os[i].total_amount + 5000);[17, 18].forEach(i => os[i].total_amount = 99999999);[19, 20].forEach(i => os[i].harga_total = 1) }
+      return { cs, os }
+    }
+    async function seed(m) {
+      const o = $('seedOut'); try {
+        const c = cv(); o.textContent = 'Menghapus data lama...'; const { cs, os } = gen(m);
+        await commit([...(await list(c.stg)).map(r => del(c.stg, r._id)), ...(await list(c.dim)).map(r => del(c.dim, r._id))]); o.textContent = 'Menulis data baru...';
+        await commit([...cs.map(r => put(c.dim, r.customer_id, r)), ...os.map(r => put(c.stg, r._id, strip(r)))]);
+        o.textContent = `Selesai (${m}): ${cs.length} dokumen di ${c.dim}, ${os.length} dokumen di ${c.stg}. Semua tertulis tanpa error – tampak "hijau".`
+      } catch (e) { fail(o, e) }
+    }
+
+    const T = {
+      unique: (r, t) => { const m = {}; r.forEach(x => { const k = x[t.col]; if (k != null) (m[k] = m[k] || []).push(x) }); return Object.values(m).filter(a => a.length > 1).flat() },
+      not_null: (r, t) => r.filter(x => x[t.col] == null || x[t.col] === ''),
+      accepted_values: (r, t) => r.filter(x => !t.values.includes(x[t.col])),
+      relationships: (r, t, d) => { const k = new Set(d.map(x => x[t.field])); return r.filter(x => x[t.col] != null && !k.has(x[t.col])) },
+      discount_lte_amount: r => r.filter(x => x.total_discount > x.total_amount || x.total_discount < 0),
+      range: (r, t) => r.filter(x => Number.isFinite(x[t.col]) && ((t.min != null && x[t.col] < t.min) || (t.max != null && x[t.col] > t.max))),
+      zscore: (r, t) => { const v = r.map(x => x[t.col]).filter(Number.isFinite), m = v.reduce((a, b) => a + b, 0) / v.length, sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length) || 1; return r.filter(x => Math.abs((x[t.col] - m) / sd) > t.z) }
+    };
+    function runTests(rows, dim) {
+      const tests = JSON.parse($('tests').value);
+      const res = tests.map(t => { if (!T[t.type]) throw new Error('Tipe test tidak dikenal: ' + t.type); return { name: t.type + (t.col ? '(' + t.col + ')' : ''), col: t.col, fail: T[t.type](rows, t, dim) } });
+      let f = new Function('r', `return (${$('custom').value}\n)`)(rows); res.push({ name: 'custom(assert_no_duplicate_orders)', col: 'order_id', fail: Array.isArray(f) ? f : [] }); S.last = res; return res
+    }
+    function table(res) { const n = res.filter(x => x.fail.length).length; return `<table><tr><th>Test</th><th>Hasil</th><th>Baris gagal</th><th>Contoh ID dokumen</th></tr>` + res.map(x => `<tr><td>${esc(x.name)}</td><td class="${x.fail.length ? 'bad' : 'ok'}">${x.fail.length ? 'FAIL' : 'PASS'}</td><td>${x.fail.length}</td><td>${esc(x.fail.slice(0, 3).map(r => r._id).join(', '))}</td></tr>`).join('') + `</table><p class="${n ? 'bad' : 'ok'}">${res.length - n} dari ${res.length} test lulus${n ? ' – pipeline harus DIBLOKIR' : ' – aman dipromosikan ke gold'}.</p>` }
+    async function doTests() { const o = $('testOut'); try { const c = cv(); o.textContent = 'Membaca Firestore...'; const rows = await list(c.stg), dim = await list(c.dim); o.innerHTML = `<p>Model <code>${esc(c.stg)}</code>: ${rows.length} baris.</p>` + table(runTests(rows, dim)) } catch (e) { fail(o, e) } }
+
+    async function doCI() {
+      const o = $('ciLog'); let L = ''; const lg = m => { L += m + '\n'; o.textContent = L }; try {
+        const c = cv(), pr = $('pr').value || '1', sb = 'analytics_pr_' + pr;
+        lg(`[1] Branch feature/pr-${pr} dan Pull Request #${pr} dibuat`); const rows = await list(c.stg), dim = await list(c.dim);
+        lg(`[2] Runner aktif. Membuat sandbox ${sb} (${rows.length} dokumen)...`); await commit(rows.map(r => put(sb, r._id, strip(r))));
+        const sr = await list(sb); lg('[3] Menjalankan test terhadap sandbox (setara dbt build)...'); const res = runTests(sr, dim), bad = res.filter(x => x.fail.length);
+        res.forEach(x => lg(`    ${x.fail.length ? 'FAIL' : 'PASS'}  ${x.name}  (${x.fail.length} baris)`));
+        let st; if (bad.length) { lg(`[4] ${bad.length} test GAGAL → MERGE DIBLOKIR. Notifikasi Slack (simulasi) terkirim.`); st = { state: 'BLOCKED', pr: Number(pr), failed_tests: bad.length, at: new Date().toISOString() } }
+        else { lg(`[4] Semua test PASS → merge. Promosi ${sr.length} dokumen ke ${c.gold}...`); await commit([...(await list(c.gold)).map(r => del(c.gold, r._id)), ...sr.map(r => put(c.gold, r._id, strip(r)))]); st = { state: 'OK', pr: Number(pr), failed_tests: 0, at: new Date().toISOString() } }
+        await commit([put('_pipeline', 'status', st)]); lg(`[5] _pipeline/status = ${st.state}`); await commit(sr.map(r => del(sb, r._id))); lg(`[6] Teardown: sandbox ${sb} dihapus (FinOps).`)
+      } catch (e) { fail(o, e) }
+    }
+    async function doDash() {
+      const o = $('dash'); try {
+        const c = cv(), s = (await list('_pipeline')).find(x => x._id === 'status');
+        if (s && s.state === 'BLOCKED') { o.innerHTML = `<p class="warn">Dashboard CEO: MAINTENANCE – data sedang diverifikasi (PR #${s.pr} diblokir, ${s.failed_tests} test gagal).</p>`; return }
+        const g = await list(c.gold); o.innerHTML = `<p class="ok">Dashboard CEO: omset Rp ${g.reduce((a, x) => a + (x.total_amount || 0), 0).toLocaleString('id-ID')} dari ${g.length} pesanan di ${esc(c.gold)}.</p>`
+      } catch (e) { fail(o, e) }
+    }
+
+    const COLS = ['order_id', 'customer_id', 'order_status', 'total_amount', 'total_discount', 'updated_at'];
+    async function doObs() {
+      const o = $('obsOut'); try {
+        const c = cv(), rows = await list(c.stg), sla = +$('sla').value || 12, P = [];
+        const runs = (await list('_obs_runs')).sort((a, b) => a.ts < b.ts ? 1 : -1), prev = runs[0];
+        const ts = rows.map(x => Date.parse(x.updated_at)).filter(Number.isFinite), h = (Date.now() - Math.max(...ts)) / 36e5;
+        P.push(['1. Freshness', h <= sla, `Pembaruan terakhir ${h.toFixed(1)} jam lalu (SLA ${sla} jam)`]);
+        const v = rows.map(x => x.total_amount).filter(Number.isFinite), mean = v.reduce((a, b) => a + b, 0) / (v.length || 1);
+        if (prev) { const d = (mean - prev.mean) / prev.mean; P.push(['2. Distribution', Math.abs(d) <= 0.5, `Rata-rata total_amount ${Math.round(mean).toLocaleString('id-ID')} (${(d * 100).toFixed(0)}% vs run sebelumnya)`]) } else P.push(['2. Distribution', true, `Baseline dicatat: rata-rata ${Math.round(mean).toLocaleString('id-ID')}`]);
+        if (prev) { const d = (rows.length - prev.rows) / prev.rows; P.push(['3. Volume', Math.abs(d) <= 0.3, `${rows.length} baris (${(d * 100).toFixed(0)}% vs ${prev.rows} sebelumnya)`]) } else P.push(['3. Volume', true, `Baseline dicatat: ${rows.length} baris`]);
+        const ks = new Set(); rows.forEach(x => Object.keys(x).forEach(k => k !== '_id' && ks.add(k))); const nw = [...ks].filter(k => !COLS.includes(k)), ms = COLS.filter(k => !ks.has(k));
+        P.push(['4. Schema', !nw.length && !ms.length, nw.length || ms.length ? `Kolom baru: ${nw.join(', ') || '-'}; hilang: ${ms.join(', ') || '-'}` : 'Skema sesuai kontrak (6 kolom)']);
+        const bad = P.some(p => !p[1]); P.push(['5. Lineage', !bad, bad ? `Terdampak: ${c.stg} → ${c.gold} → dashboard_ceo_omset (tahan pembaruan hilir)` : 'Aliran sumber → staging → gold → dashboard sehat']);
+        await commit([put('_obs_runs', 'run_' + Date.now(), { ts: new Date().toISOString(), rows: rows.length, mean: Math.round(mean), status: bad ? 'ALERT' : 'HEALTHY' })]);
+        o.innerHTML = '<table><tr><th>Pilar</th><th>Status</th><th>Temuan</th></tr>' + P.map(p => `<tr><td>${p[0]}</td><td class="${p[1] ? 'ok' : 'bad'}">${p[1] ? 'SEHAT' : 'ALERT'}</td><td>${esc(p[2])}</td></tr>`).join('') + '</table>'
+      } catch (e) { fail(o, e) }
+    }
+
+    const META = { order_id: 'ID unik pesanan (primary key)', customer_id: 'FK ke dim_customers', order_status: 'Status: placed / shipped / delivered', total_amount: 'Total belanja (Rupiah)', total_discount: 'Diskon (Rupiah), tidak boleh melebihi total belanja', updated_at: 'Waktu pembaruan terakhir (ISO 8601)' };
+    async function doCat() {
+      const o = $('catOut'); try {
+        const c = cv(), res = S.last;
+        const cols = COLS.map(k => { const r = (res || []).filter(x => x.col === k || (k === 'total_amount' && x.name.startsWith('discount'))); const st = !res ? 'BELUM DIUJI' : r.length === 0 ? 'TANPA TEST' : r.every(x => !x.fail.length) ? 'LULUS' : 'GAGAL'; return { kolom: k, deskripsi: META[k], tests: r.map(x => x.name).join('; ') || '-', status: st } });
+        await commit([put('_catalog', c.stg, { model: c.stg, jumlah_kolom: cols.length, kolom_json: JSON.stringify(cols), lineage: `${c.stg} → ${c.gold} → dashboard_ceo_omset`, generated_at: new Date().toISOString() })]);
+        o.innerHTML = `<p>Model <code>${esc(c.stg)}</code> · Lineage: ${esc(c.stg)} → ${esc(c.gold)} → dashboard_ceo_omset${res ? '' : '<br><span class="warn">Jalankan tab Tests dulu agar lencana mutu terisi.</span>'}</p><table><tr><th>Kolom</th><th>Deskripsi</th><th>Test terpasang</th><th>Lencana mutu</th></tr>` + cols.map(x => `<tr><td><code>${x.kolom}</code></td><td>${esc(x.deskripsi)}</td><td>${esc(x.tests)}</td><td class="${x.status === 'LULUS' ? 'ok' : x.status === 'GAGAL' ? 'bad' : 'warn'}">${x.status}</td></tr>`).join('') + '</table>'
+      } catch (e) { fail(o, e) }
+    }
+  </script>
+</body>
+
+</html>
