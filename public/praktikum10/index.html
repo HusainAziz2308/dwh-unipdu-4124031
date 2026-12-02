@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Firebase Semantic Layer & Executive OLAP BI - S1 SI Unipdu</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #f0f4f8;
+            color: #2d3748
+        }
+
+        .c {
+            max-width: 1280px;
+            margin: 0 auto 18px;
+            background: #fff;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            padding: 20px
+        }
+
+        h1 {
+            margin: 0 0 4px;
+            color: #00bcd4;
+            font-size: 23px
+        }
+
+        h2 {
+            margin: 0 0 10px;
+            color: #2b6cb0;
+            font-size: 17px;
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 6px
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: end
+        }
+
+        .kpi4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-top: 12px
+        }
+
+        .kcard {
+            background: #f7fafc;
+            border: 1px solid #cbd5e0;
+            border-top: 4px solid #0284c7;
+            border-radius: 8px;
+            padding: 14px
+        }
+
+        .kval {
+            font-size: 24px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 6px 0 4px
+        }
+
+        .kmeta {
+            font-size: 11px;
+            color: #4a5568;
+            line-height: 1.4
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 12px;
+            margin-bottom: 3px;
+            color: #1a365d
+        }
+
+        input[type=text],
+        select {
+            padding: 8px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 13px;
+            width: 100%
+        }
+
+        button {
+            cursor: pointer;
+            border: 0;
+            border-radius: 6px;
+            padding: 9px 14px;
+            font-weight: bold;
+            font-size: 13px;
+            color: #fff
+        }
+
+        .b1 {
+            background: #0284c7
+        }
+
+        .b2 {
+            background: #38a169
+        }
+
+        .b3 {
+            background: #dd6b20
+        }
+
+        .b4 {
+            background: #805ad5
+        }
+
+        .b5 {
+            background: #718096
+        }
+
+        .finops {
+            background: #1a202c;
+            color: #68d391;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font: 12px Consolas, monospace;
+            display: inline-block
+        }
+
+        .crumb {
+            background: #ebf8ff;
+            color: #2b6cb0;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            margin: 8px 0
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-top: 8px
+        }
+
+        th {
+            background: #2b6cb0;
+            color: #fff;
+            padding: 7px;
+            text-align: left
+        }
+
+        td {
+            padding: 6px 7px;
+            border: 1px solid #cbd5e0
+        }
+
+        .num {
+            text-align: right;
+            font-family: Consolas, monospace
+        }
+
+        .tot {
+            background: #edf2f7;
+            font-weight: bold
+        }
+
+        #log {
+            background: #1a202c;
+            color: #68d391;
+            padding: 10px;
+            border-radius: 6px;
+            font: 12px Consolas, monospace;
+            height: 120px;
+            overflow: auto;
+            white-space: pre-wrap
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="c">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div>
+                <h1>FIREBASE SEMANTIC LAYER &amp; EXECUTIVE OLAP BI PORTAL (Minggu 10)</h1>
+                <div style="font-size:13px;color:#4a5568">Single Source of Truth
+                    (<code>_semantic_metrics_catalog</code>) &bull; Roll-up, Drill-down, Slice, Dice, Pivot &bull;
+                    FinOps HOLAP Monitor</div>
+            </div>
+            <div class="finops" id="finBadge">FinOps Reads: 0 docs | Mode: Idle</div>
+        </div>
+        <div class="row" style="margin-top:12px">
+            <div style="flex:2;min-width:220px"><label>Project ID Firebase Anda</label><input type="text" id="pid"
+                    value="dwh-unipdu-4124031"></div>
+            <div><button class="b4" onclick="publishSemanticCatalog()">📘 Publikasi Katalog Metrik ke Firestore</button>
+            </div>
+            <div><button class="b3" onclick="loadHolapGoldSummary()">⚡ Mode HOLAP (Gold Ringkas)</button></div>
+            <div><button class="b1" onclick="loadStarSchemaCube()">🧊 Muat Star Schema OLAP Cube (Cache)</button></div>
+        </div>
+        <div class="kpi4" id="kpiGrid"></div>
+    </div>
+
+    <div class="c">
+        <h2>1. Operasi SLICE &amp; DICE (Filter Multi-Dimensi Real-Time — 0 Server Reads)</h2>
+        <div class="row">
+            <div style="flex:1;min-width:160px"><label>Dimensi Waktu (Kuartal)</label><select id="fKuartal"
+                    onchange="applyOlap()">
+                    <option value="">Semua Kuartal</option>
+                </select></div>
+            <div style="flex:1;min-width:160px"><label>Dimensi Wilayah (Pulau)</label><select id="fPulau"
+                    onchange="applyOlap()">
+                    <option value="">Semua Pulau</option>
+                </select></div>
+            <div style="flex:1;min-width:160px"><label>Dimensi Produk (Kategori)</label><select id="fKat"
+                    onchange="applyOlap()">
+                    <option value="">Semua Kategori</option>
+                </select></div>
+            <div style="flex:1;min-width:160px"><label>Dimensi Metode Bayar</label><select id="fBayar"
+                    onchange="applyOlap()">
+                    <option value="">Semua Metode</option>
+                </select></div>
+            <div><button class="b5" onclick="resetFilters()">♻️ Reset Slicer</button></div>
+        </div>
+        <div id="sliceInfo" style="margin-top:8px;font-size:13px;color:#2b6cb0;font-weight:bold">Status Operasi: Belum
+            memuat Star Schema Cube.</div>
+    </div>
+
+    <div class="c">
+        <h2>2. Operasi ROLL-UP &amp; DRILL-DOWN Interaktif (Chart.js • Zero-Baseline Rule)</h2>
+        <div class="row">
+            <div style="flex:1;min-width:200px"><label>Pilih Hierarki Dimensi</label>
+                <select id="hierSel" onchange="resetDrill()">
+                    <option value="geo">Hierarki Wilayah: Pulau &rarr; Provinsi &rarr; Kota</option>
+                    <option value="time">Hierarki Waktu: Tahun &rarr; Kuartal &rarr; Bulan</option>
+                </select>
+            </div>
+            <div style="flex:1;min-width:200px"><label>Metrik Semantic Layer</label>
+                <select id="chartMetric" onchange="renderChart()">
+                    <option value="net_revenue">Pendapatan Bersih (Net Revenue)</option>
+                    <option value="total_orders">Total Pesanan Unik</option>
+                    <option value="average_order_value">Rata-Rata Nilai Pesanan (AOV)</option>
+                    <option value="effective_discount_rate">Rasio Diskon Efektif (%)</option>
+                </select>
+            </div>
+            <div><button class="b5" onclick="rollUp()">⬆️ Roll-up (Naik Level)</button></div>
+            <div><button class="b2" onclick="drillDown()">⬇️ Drill-down (Turun Level)</button></div>
+        </div>
+        <div class="crumb" id="drillCrumb">Level Aktif: - (Klik batang grafik langsung untuk Drill-down ke item
+            tersebut!)</div>
+        <div style="height:310px;position:relative"><canvas id="olapChart"></canvas></div>
+    </div>
+
+    <div class="c">
+        <h2>3. Operasi PIVOT / ROTATE Matrix Dinamis (Baris &harr; Kolom)</h2>
+        <div class="row">
+            <div style="flex:1;min-width:170px"><label>Dimensi Baris (Rows)</label><select id="pRow"
+                    onchange="renderPivot()"></select></div>
+            <div style="flex:1;min-width:170px"><label>Dimensi Kolom (Columns)</label><select id="pCol"
+                    onchange="renderPivot()"></select></div>
+            <div style="flex:1;min-width:180px"><label>Nilai Metrik Sel</label>
+                <select id="pMet" onchange="renderPivot()">
+                    <option value="net_revenue">Net Revenue (Rp)</option>
+                    <option value="total_orders">Pesanan Unik</option>
+                    <option value="average_order_value">AOV (Rp)</option>
+                    <option value="effective_discount_rate">Rasio Diskon (%)</option>
+                </select>
+            </div>
+            <div><button class="b4" onclick="rotatePivot()">🔄 Rotate (Tukar Baris &harr; Kolom)</button></div>
+        </div>
+        <div id="pivotOut" style="overflow-x:auto"><i style="font-size:13px;color:#718096">Muat Star Schema OLAP Cube
+                terlebih dahulu.</i></div>
+    </div>
+
+    <div class="c">
+        <h2>Console Log &amp; Audit FinOps</h2>
+        <div id="log">[READY] Masukkan Project ID, publikasikan Semantic Catalog, lalu uji HOLAP &amp; OLAP Cube.</div>
+    </div>
+
+    <script>
+        const $ = id => document.getElementById(id), pid = () => $("pid").value.trim();
+        const BASE = p => `https://firestore.googleapis.com/v1/projects/${p}/databases/(default)/documents`;
+        const rn = (p, c, id) => `projects/${p}/databases/(default)/documents/${c}/${id}`;
+        const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+        const log = m => { const b = $("log"); b.textContent += `\n[${new Date().toLocaleTimeString()}] ${m}`; b.scrollTop = b.scrollHeight; };
+        const toF = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v == null ? { nullValue: null } : typeof v === "boolean" ? { booleanValue: v } : Number.isInteger(v) ? { integerValue: String(v) } : typeof v === "number" ? { doubleValue: v } : { stringValue: String(v) }]));
+        const fromF = d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, "integerValue" in v ? parseInt(v.integerValue, 10) : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue : "nullValue" in v ? null : v.stringValue]));
+
+        let READ_COUNT = 0, CUBE = [], FILTERED = [], CHART = null;
+        const HIER = { geo: ["pulau", "nama_provinsi", "nama_kota"], time: ["tahun", "kuartal", "nama_bulan"] };
+        let DRILL_IDX = 0, DRILL_PATH = [];
+
+        const SEMANTIC_METRICS = {
+            net_revenue: {
+                id: "net_revenue", label: "Pendapatan Bersih (Net Revenue)", owner: "Divisi Keuangan & Direksi", version: "v1.0", unit: "IDR",
+                formula_desc: "SUM(total_penjualan_neto) setelah diskon, tidak termasuk ongkos kirim",
+                calc: rs => rs.reduce((a, r) => a + (Number(r.total_penjualan_neto) || 0), 0), fmt: v => "Rp " + Math.round(v).toLocaleString("id-ID")
+            },
+            total_orders: {
+                id: "total_orders", label: "Total Pesanan Unik", owner: "Divisi Operasional", version: "v1.0", unit: "Trx",
+                formula_desc: "COUNT(DISTINCT id_pesanan_nk) pada tabel fakta penjualan",
+                calc: rs => new Set(rs.map(r => r.id_pesanan_nk)).size, fmt: v => Number(v).toLocaleString("id-ID") + " trx"
+            },
+            average_order_value: {
+                id: "average_order_value", label: "Rata-Rata Nilai Pesanan (AOV)", owner: "Divisi Pemasaran", version: "v1.0", unit: "IDR",
+                formula_desc: "Net Revenue dibagi jumlah pesanan unik (COUNT DISTINCT id_pesanan_nk)",
+                calc: rs => { const u = SEMANTIC_METRICS.total_orders.calc(rs); return u ? Math.round(SEMANTIC_METRICS.net_revenue.calc(rs) / u) : 0; },
+                fmt: v => "Rp " + Math.round(v).toLocaleString("id-ID")
+            },
+            effective_discount_rate: {
+                id: "effective_discount_rate", label: "Rasio Diskon Efektif (%)", owner: "Divisi Pemasaran & Keuangan", version: "v1.0", unit: "%",
+                formula_desc: "(SUM(diskon) / SUM(total_harga_bruto)) * 100%",
+                calc: rs => { const b = rs.reduce((a, r) => a + (Number(r.total_harga_bruto) || 0), 0), d = rs.reduce((a, r) => a + (Number(r.diskon) || 0), 0); return b ? Number(((d / b) * 100).toFixed(2)) : 0; },
+                fmt: v => Number(v).toFixed(2) + "%"
+            }
+        };
+
+        const DIMS = [["nama_bulan", "Bulan"], ["kuartal", "Kuartal"], ["pulau", "Pulau"], ["nama_provinsi", "Provinsi"], ["nama_kota", "Kota"], ["nama_kategori", "Kategori Produk"], ["nama_kurir", "Kurir"], ["nama_metode", "Metode Bayar"], ["jenis_kelamin", "Gender"]];
+        $("pRow").innerHTML = DIMS.map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
+        $("pCol").innerHTML = DIMS.map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
+        $("pRow").value = "nama_provinsi"; $("pCol").value = "nama_metode";
+
+        function updateFinBadge(mode) { $("finBadge").textContent = `FinOps Reads: ${READ_COUNT} docs | Mode: ${mode}`; }
+
+        async function listAll(coll) {
+            const rows = []; let tok = "";
+            do {
+                const res = await fetch(`${BASE(pid())}/${coll}?pageSize=300${tok ? "&pageToken=" + encodeURIComponent(tok) : ""}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status} saat membaca ${coll}`);
+                const j = await res.json();
+                const docs = j.documents || [];
+                READ_COUNT += Math.max(1, docs.length);
+                docs.forEach(d => rows.push(fromF(d)));
+                tok = j.nextPageToken || "";
+            } while (tok);
+            return rows;
+        }
+
+        async function publishSemanticCatalog() {
+            try {
+                const P = pid(), ts = new Date().toISOString();
+                const writes = Object.values(SEMANTIC_METRICS).map(m => ({
+                    update: { name: rn(P, "_semantic_metrics_catalog", m.id), fields: toF({ metric_id: m.id, label: m.label, owner: m.owner, version: m.version, unit: m.unit, formula_desc: m.formula_desc, source_table: "dbt_fct_penjualan", updated_at: ts }) }
+                }));
+                const res = await fetch(`${BASE(P)}:commit`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ writes }) });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                log(`SEMANTIC CATALOG OK: ${writes.length} definisi metrik resmi berhasil dipublikasikan ke koleksi _semantic_metrics_catalog.`);
+            } catch (e) { log("ERROR Catalog: " + e.message); }
+        }
+
+        function renderKpiCards(rows, goldOverride = null) {
+            $("kpiGrid").innerHTML = Object.values(SEMANTIC_METRICS).map(m => {
+                const val = goldOverride ? goldOverride[m.id] : m.calc(rows);
+                const display = val === null ? "N/A (Mode Gold)" : m.fmt(val);
+                return `<div class="kcard"><div style="font-size:12px;font-weight:bold;color:#0284c7">${esc(m.label)}</div><div class="kval">${esc(display)}</div><div class="kmeta"><b>Owner:</b> ${esc(m.owner)} (${m.version})<br><b>Rumus:</b> ${esc(m.formula_desc)}</div></div>`;
+            }).join("");
+        }
+
+        async function loadHolapGoldSummary() {
+            try {
+                const r0 = READ_COUNT;
+                const gold = await listAll("lakehouse_gold_daily_sales");
+                if (!gold.length) throw new Error("Koleksi lakehouse_gold_daily_sales kosong! Bangun Gold Layer (Minggu 9) atau gunakan Mode Star Schema Cube.");
+                const net = gold.reduce((a, r) => a + (Number(r.omset_harian) || 0), 0);
+                const trx = gold.reduce((a, r) => a + (Number(r.total_transaksi) || 0), 0);
+                renderKpiCards([], { net_revenue: net, total_orders: trx, average_order_value: trx ? Math.round(net / trx) : 0, effective_discount_rate: null });
+                updateFinBadge("HOLAP Gold Summary");
+                log(`HOLAP GOLD LOAD OK: Hanya membaca ${READ_COUNT - r0} dokumen dari lakehouse_gold_daily_sales (Omset=${SEMANTIC_METRICS.net_revenue.fmt(net)}, Trx=${trx}).`);
+            } catch (e) { log("ERROR HOLAP: " + e.message); }
+        }
+
+        async function loadStarSchemaCube() {
+            try {
+                const r0 = READ_COUNT;
+                const [fct, dw, dp, dpl, dk, db] = await Promise.all([
+                    listAll("dbt_fct_penjualan"), listAll("dbt_dim_waktu"), listAll("dbt_dim_produk"),
+                    listAll("dbt_dim_pelanggan"), listAll("dbt_dim_kurir"), listAll("dbt_dim_metode_bayar")
+                ]);
+                if (!fct.length) throw new Error("dbt_fct_penjualan kosong! Jalankan dbt build (Minggu 6) terlebih dahulu.");
+                const idx = (a, k) => Object.fromEntries(a.map(x => [String(x[k]), x]));
+                const W = idx(dw, "sk_waktu"), P = idx(dp, "sk_produk"), PL = idx(dpl, "sk_pelanggan"), K = idx(dk, "sk_kurir"), B = idx(db, "sk_metode_bayar");
+                CUBE = fct.map(f => {
+                    const w = W[String(f.sk_waktu)] || {}, p = P[String(f.sk_produk)] || {}, pl = PL[String(f.sk_pelanggan)] || {}, k = K[String(f.sk_kurir)] || {}, b = B[String(f.sk_metode_bayar)] || {};
+                    return {
+                        ...f, tahun: String(w.tahun || "2026"), kuartal: w.kuartal || "Q?", nama_bulan: w.nama_bulan || "?",
+                        nama_produk: p.nama_produk || "?", nama_kategori: p.nama_kategori || "?",
+                        pulau: pl.pulau || "Indonesia", nama_provinsi: pl.nama_provinsi || "?", nama_kota: pl.nama_kota || "?", jenis_kelamin: pl.jenis_kelamin || "?",
+                        nama_kurir: k.nama_kurir || "?", nama_metode: b.nama_metode || "?"
+                    };
+                });
+                const fillSel = (id, field, label) => { const vals = [...new Set(CUBE.map(r => r[field]))].sort(); $(id).innerHTML = `<option value="">Semua ${label}</option>` + vals.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join(""); };
+                fillSel("fKuartal", "kuartal", "Kuartal"); fillSel("fPulau", "pulau", "Pulau"); fillSel("fKat", "nama_kategori", "Kategori"); fillSel("fBayar", "nama_metode", "Metode");
+                DRILL_IDX = 0; DRILL_PATH = [];
+                updateFinBadge("Star Schema Cube (Cached)");
+                log(`STAR SCHEMA CUBE LOADED: ${CUBE.length} baris fakta + 5 dimensi dimuat (${READ_COUNT - r0} Firestore reads). Seluruh Slice/Dice/Drill/Pivot kini berjalan 0 reads di memori!`);
+                applyOlap();
+            } catch (e) { log("ERROR Cube: " + e.message); }
+        }
+
+        function resetFilters() { ["fKuartal", "fPulau", "fKat", "fBayar"].forEach(i => $(i).value = ""); DRILL_IDX = 0; DRILL_PATH = []; applyOlap(); }
+
+        function applyOlap() {
+            if (!CUBE.length) return;
+            const f = { kuartal: $("fKuartal").value, pulau: $("fPulau").value, kat: $("fKat").value, bayar: $("fBayar").value };
+            const activeCount = Object.values(f).filter(Boolean).length;
+            FILTERED = CUBE.filter(r => (!f.kuartal || r.kuartal === f.kuartal) && (!f.pulau || r.pulau === f.pulau) && (!f.kat || r.nama_kategori === f.kat) && (!f.bayar || r.nama_metode === f.bayar));
+            const opName = activeCount === 0 ? "FULL CUBE (Tanpa Filter)" : activeCount === 1 ? "SLICE (1 Dimensi Aktif)" : `DICE (${activeCount} Dimensi Simultan)`;
+            $("sliceInfo").textContent = `Status Operasi: ${opName} → Menampilkan ${FILTERED.length} dari ${CUBE.length} baris fakta (0 server reads).`;
+            renderKpiCards(FILTERED);
+            renderChart();
+            renderPivot();
+        }
+
+        function resetDrill() { DRILL_IDX = 0; DRILL_PATH = []; renderChart(); }
+        function rollUp() { if (DRILL_IDX > 0) { DRILL_IDX--; DRILL_PATH.pop(); renderChart(); } }
+        function drillDown() { const lvls = HIER[$("hierSel").value]; if (DRILL_IDX < lvls.length - 1) { DRILL_IDX++; renderChart(); } }
+
+        function renderChart() {
+            if (!CUBE.length) return;
+            const lvls = HIER[$("hierSel").value], levelField = lvls[DRILL_IDX], mKey = $("chartMetric").value, m = SEMANTIC_METRICS[mKey];
+            let rows = FILTERED;
+            DRILL_PATH.forEach(p => { rows = rows.filter(r => r[p.field] === p.val); });
+            const grp = {}; rows.forEach(r => (grp[r[levelField]] ??= []).push(r));
+            const agg = Object.entries(grp).map(([k, v]) => ({ k, val: m.calc(v) })).sort((a, b) => b.val - a.val);
+            const pathTxt = DRILL_PATH.length ? DRILL_PATH.map(p => `${p.field}=${p.val}`).join(" > ") + " > " : "";
+            $("drillCrumb").textContent = `Level Hierarki (${DRILL_IDX + 1}/${lvls.length}): ${pathTxt}[${levelField.toUpperCase()}] | Total Baris: ${rows.length} (Klik batang untuk Drill-down)`;
+            if (CHART) CHART.destroy();
+            CHART = new Chart($("olapChart"), {
+                type: "bar",
+                data: { labels: agg.map(x => x.k), datasets: [{ label: m.label, data: agg.map(x => x.val), backgroundColor: "#0284c7", borderRadius: 5 }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true } }, // Etika Zero-Baseline Rule!
+                    onClick: (_, els) => {
+                        if (els.length && DRILL_IDX < lvls.length - 1) {
+                            const clickedVal = agg[els[0].index].k;
+                            DRILL_PATH.push({ field: levelField, val: clickedVal });
+                            DRILL_IDX++; renderChart();
+                        }
+                    }
+                }
+            });
+        }
+
+        function rotatePivot() { const r = $("pRow").value; $("pRow").value = $("pCol").value; $("pCol").value = r; renderPivot(); }
+
+        function renderPivot() {
+            if (!CUBE.length) return;
+            const rowDim = $("pRow").value, colDim = $("pCol").value, m = SEMANTIC_METRICS[$("pMet").value];
+            const cols = [...new Set(FILTERED.map(r => r[colDim]))].sort();
+            const rGrp = {}; FILTERED.forEach(r => (rGrp[r[rowDim]] ??= []).push(r));
+            const rKeys = Object.keys(rGrp).sort();
+            let html = `<table><tr><th>${esc(rowDim)} \\ ${esc(colDim)}</th>${cols.map(c => `<th class="num">${esc(c)}</th>`).join("")}<th class="num">TOTAL BARIS</th></tr>`;
+            rKeys.forEach(rk => {
+                const list = rGrp[rk];
+                html += `<tr><td><b>${esc(rk)}</b></td>${cols.map(ck => `<td class="num">${esc(m.fmt(m.calc(list.filter(x => x[colDim] === ck))))}</td>`).join("")}<td class="num tot">${esc(m.fmt(m.calc(list)))}</td></tr>`;
+            });
+            html += `<tr class="tot"><td>GRAND TOTAL</td>${cols.map(ck => `<td class="num">${esc(m.fmt(m.calc(FILTERED.filter(x => x[colDim] === ck))))}</td>`).join("")}<td class="num">${esc(m.fmt(m.calc(FILTERED)))}</td></tr></table>`;
+            $("pivotOut").innerHTML = html;
+        }
+        renderKpiCards([], { net_revenue: 0, total_orders: 0, average_order_value: 0, effective_discount_rate: 0 });
+    </script>
+</body>
+
+</html>
