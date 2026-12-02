@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08122f">
+  <meta name="description" content="Portal praktikum Data Warehouse Sistem Informasi UNIPDU.">
+  <title>DWH UNIPDU | Portal Praktikum</title>
+  <style>
+    :root {
+      --navy: #08122f;
+      --navy-2: #101e45;
+      --blue: #4169e1;
+      --cyan: #72d5e8;
+      --ink: #17213b;
+      --muted: #68738b;
+      --line: #e6eaf2;
+      --surface: #ffffff;
+      --bg: #f4f6fb;
+      --green: #16845b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      border-bottom: 1px solid rgba(255, 255, 255, .1);
+    }
+
+    .nav {
+      width: min(1120px, calc(100% - 40px));
+      min-height: 76px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 750;
+      letter-spacing: .02em;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: var(--navy);
+      background: var(--cyan);
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .brand small {
+      display: block;
+      color: #aebbd8;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .12em;
+      margin-top: 3px;
+    }
+
+    .nav-label {
+      color: #c7d1e8;
+      font-size: 13px;
+    }
+
+    .hero {
+      color: #fff;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(114, 213, 232, .20), transparent 28%),
+        linear-gradient(125deg, var(--navy), var(--navy-2));
+      padding: 76px 20px 88px;
+      overflow: hidden;
+    }
+
+    .hero-inner {
+      width: min(1120px, 100%);
+      margin: auto;
+      position: relative;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 999px;
+      color: #c9f4fa;
+      font-size: 12px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+    }
+
+    h1 {
+      max-width: 720px;
+      margin: 22px 0 16px;
+      font-size: clamp(38px, 6vw, 66px);
+      line-height: 1.04;
+      letter-spacing: -.045em;
+    }
+
+    .hero p {
+      max-width: 650px;
+      margin: 0;
+      color: #c4cde0;
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      margin-top: 30px;
+      color: #d7e0f2;
+      font-size: 13px;
+    }
+
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-meta span::before {
+      content: "✓";
+      color: var(--cyan);
+      font-weight: 800;
+    }
+
+    .profile-wrap {
+      width: min(1270px, calc(100% - 40px));
+      margin: -38px auto 58px;
+      position: relative;
+    }
+
+    .profile-panel {
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      align-items: center;
+      gap: 28px;
+      padding: 24px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 16px 38px rgba(8, 18, 47, .12);
+    }
+
+    .profile-photo {
+      width: 100%;
+      aspect-ratio: 1; 
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #dbe8fb, #eef8fb);
+      border: 1px solid #dfe7f3;
+    }
+
+    .profile-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-content: center;
+      justify-items: center;
+      gap: 8px;
+      color: #3156c9;
+      text-align: center;
+    }
+
+    .photo-fallback strong {
+      font-size: 42px;
+      letter-spacing: -.06em;
+    }
+
+    .photo-fallback small {
+      max-width: 120px;
+      color: #68738b;
+      font-size: 10px;
+      line-height: 1.4;
+    }
+
+    .profile-label {
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .profile-copy h2 {
+      margin: 8px 0 6px;
+      color: var(--ink);
+      font-size: clamp(23px, 3vw, 32px);
+      letter-spacing: -.035em;
+    }
+
+    .profile-subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .role-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .role-chip {
+      padding: 8px 11px;
+      border: 1px solid #dce5f5;
+      border-radius: 999px;
+      background: #f5f8ff;
+      color: #294a9e;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .photo-note {
+      margin-top: 11px;
+      color: #8a94a8;
+      font-size: 10px;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 7px;
+      font-size: 24px;
+      letter-spacing: -.025em;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .section-kicker {
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      min-height: 250px;
+      padding: 23px;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(20, 35, 75, .045);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 34px rgba(20, 35, 75, .09);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .icon {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: #edf2ff;
+      color: #3156c9;
+      font-size: 21px;
+    }
+
+    .status {
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: #e9f7f1;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .status.soon {
+      background: #f0f2f6;
+      color: #68738b;
+    }
+
+    .card h3 {
+      margin: 22px 0 8px;
+      font-size: 19px;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .card-link {
+      margin-top: auto;
+      padding-top: 22px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #3156c9;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .card-link span {
+      transition: transform .2s ease;
+    }
+
+    .card:hover .card-link span {
+      transform: translateX(4px);
+    }
+
+    .card.disabled {
+      background: #fafbfe;
+      box-shadow: none;
+    }
+
+    .card.disabled:hover {
+      transform: none;
+    }
+
+    .info {
+      margin: 28px 0 54px;
+      padding: 22px 24px;
+      border: 1px solid #dce5f5;
+      border-radius: 16px;
+      background: #eef3fc;
+      display: flex;
+      gap: 15px;
+      align-items: flex-start;
+    }
+
+    .info-icon {
+      font-size: 20px;
+    }
+
+    .info strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    .info p {
+      margin: 0;
+      color: #586681;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    footer {
+      background: #fff;
+      border-top: 1px solid var(--line);
+    }
+
+    .footer-inner {
+      width: min(1120px, calc(100% - 40px));
+      min-height: 78px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footer-inner strong {
+      color: var(--ink);
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .profile-wrap {
+        width: calc(100% - 32px);
+        margin: -30px auto 44px;
+      }
+
+      .profile-panel {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        padding: 19px;
+      }
+
+      .profile-photo {
+        width: 180px;
+        height: 180px;
+      }
+
+      .nav {
+        width: min(100% - 32px, 1120px);
+        min-height: 68px;
+      }
+
+      .nav-label {
+        display: none;
+      }
+
+      .hero {
+        padding: 58px 16px 72px;
+      }
+
+      main {
+        width: calc(100% - 32px);
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        min-height: 220px;
+      }
+
+      .section-head {
+        display: block;
+      }
+
+      .footer-inner {
+        width: calc(100% - 32px);
+        padding: 18px 0;
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <nav class="nav" aria-label="Navigasi utama">
+      <a class="brand" href="/" aria-label="DWH UNIPDU Beranda">
+        <span class="brand-mark">DWH</span>
+        <span>UNIPDU<small>DATA WAREHOUSE PORTAL</small></span>
+      </a>
+      <span class="nav-label">Portal Praktikum Sistem Informasi</span>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="eyebrow">Academic Practical Portal</span>
+      <h1>Data Warehouse<br>Practical Laboratory.</h1>
+      <p>
+        Pusat akses aplikasi dan dokumentasi praktikum Data Warehouse.
+        Pilih ruang praktikum untuk membuka aplikasi sesuai materi yang sedang dikerjakan.
+      </p>
+      <div class="hero-meta">
+        <span>Satu portal terpusat</span>
+        <span>Akses tiap praktikum terpisah</span>
+        <span>UNIPDU Jombang</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="profile-wrap" aria-labelledby="profile-name">
+    <div class="profile-panel">
+      <div class="profile-photo">
+        <img src="../public/assets/IMG_9872.JPG" alt="Foto profil Husain Aziz Al Rosyid"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+      </div>
+      <div class="profile-copy">
+        <div class="profile-label">Profile / Pengelola Portal</div>
+        <h2 id="profile-name">Husain Aziz Al Rosyid</h2>
+        <p class="profile-subtitle">Mahasiswa Sistem Informasi · Fakultas Sains dan Teknologi · UNIPDU Jombang</p>
+        <div class="role-list" aria-label="Identitas dan peran">
+          <span class="role-chip">Ketua Himpunan Mahasiswa Sistem Informasi</span>
+          <span class="role-chip">Winner Duta Kampus 2026</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section aria-labelledby="practice-title">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Learning workspace</div>
+          <h2 id="practice-title">Daftar Praktikum</h2>
+          <p>Pilih praktikum yang ingin diakses.</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <article class="card">
+          <div class="card-top">
+            <div class="icon" aria-hidden="true">▦</div>
+            <span class="status">Ruang tersedia</span>
+          </div>
+          <h3>Praktikum 5</h3>
+          <p>Simulasi pipeline ETL, Airflow DAG, transformasi data, dan Star Schema Data Warehouse.</p>
+          <a class="card-link" href="/praktikum5/">Buka Praktikum 5 <span>→</span></a>
+        </article>
+
+        <article class="card disabled">
+          <div class="card-top">
+            <div class="icon" aria-hidden="true">▤</div>
+            <span class="status soon">Segera hadir</span>
+          </div>
+          <h3>Praktikum 6</h3>
+          <p>Ruang khusus untuk aplikasi dan materi Praktikum 6. Konten dapat ditambahkan kemudian.</p>
+          <span class="card-link" style="color:#8993a8">Belum tersedia</span>
+        </article>
+
+        <article class="card disabled">
+          <div class="card-top">
+            <div class="icon" aria-hidden="true">▥</div>
+            <span class="status soon">Segera hadir</span>
+          </div>
+          <h3>Praktikum 7</h3>
+          <p>Ruang khusus untuk aplikasi dan materi Praktikum 7. Konten dapat ditambahkan kemudian.</p>
+          <span class="card-link" style="color:#8993a8">Belum tersedia</span>
+        </article>
+      </div>
+    </section>
+
+    <aside class="info">
+      <div class="info-icon" aria-hidden="true">ℹ</div>
+      <div>
+        <strong>Perhatian!</strong>
+        <p>Pastikan Anda telah memiliki akun praktikum dan login sebelum mengakses ruang praktikum. Hubungi pengelola
+          portal jika mengalami kendala.</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span><strong>DWH UNIPDU</strong> · Data Warehouse Practical Portal</span>
+      <span>© <span id="year"></span> · Sistem Informasi</span>
+    </div>
+  </footer>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+
+</html>
