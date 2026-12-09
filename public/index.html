@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#08122f">
   <meta name="description" content="Portal praktikum Data Warehouse Sistem Informasi UNIPDU.">
   <title>DWH UNIPDU | Portal Praktikum</title>
+
   <style>
     :root {
       --navy: #08122f;
@@ -92,6 +93,7 @@
       font-size: 13px;
     }
 
+    /* HERO SECTION */
     .hero {
       color: #fff;
       background:
@@ -165,10 +167,16 @@
       font-weight: 800;
     }
 
+    /* PROFILE SECTION */
     .profile-wrap {
       width: min(1270px, calc(100% - 40px));
       margin: -38px auto 58px;
       position: relative;
+    }
+
+    .profile-wrap:hover {
+      transform: scale(1.01);
+      transition: transform .4s;
     }
 
     .profile-panel {
@@ -191,6 +199,11 @@
       border-radius: 18px;
       background: linear-gradient(145deg, #dbe8fb, #eef8fb);
       border: 1px solid #dfe7f3;
+
+      /* Animasi container foto */
+      transition:
+        transform .4s ease,
+        box-shadow .4s ease;
     }
 
     .profile-photo img {
@@ -198,6 +211,19 @@
       height: 100%;
       object-fit: cover;
       display: block;
+
+      /* Animasi zoom foto */
+      transition: transform .5s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    /* FOTO MEMBESAR KETIKA HOVER */
+    .profile-photo:hover img {
+      transform: scale(1.09);
+    }
+
+    .profile-photo:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(8, 18, 47, .20);
     }
 
     .photo-fallback {
@@ -229,13 +255,38 @@
       font-weight: 800;
       letter-spacing: .13em;
       text-transform: uppercase;
+
+      /* Animasi teks label */
+      transition:
+        color .3s ease,
+        transform .3s ease,
+        letter-spacing .3s ease;
+    }
+
+    .profile-label:hover {
+      color: var(--navy);
+      transform: translateX(5px);
+      letter-spacing: .17em;
     }
 
     .profile-copy h2 {
+      display: inline-block;
       margin: 8px 0 6px;
       color: var(--ink);
       font-size: clamp(23px, 3vw, 32px);
       letter-spacing: -.035em;
+
+      /* Animasi nama */
+      transition:
+        color .3s ease,
+        transform .3s ease,
+        letter-spacing .3s ease;
+    }
+
+    .profile-copy h2:hover {
+      color: var(--blue);
+      transform: translateX(6px);
+      letter-spacing: -.02em;
     }
 
     .profile-subtitle {
@@ -243,6 +294,16 @@
       color: var(--muted);
       font-size: 14px;
       line-height: 1.6;
+
+      /* Animasi subtitle */
+      transition:
+        color .3s ease,
+        transform .3s ease;
+    }
+
+    .profile-subtitle:hover {
+      color: var(--blue);
+      transform: translateX(5px);
     }
 
     .role-list {
@@ -260,6 +321,24 @@
       color: #294a9e;
       font-size: 11px;
       font-weight: 700;
+
+      /* Animasi role-chip */
+      transition:
+        background .3s ease,
+        color .3s ease,
+        border-color .3s ease,
+        transform .3s ease,
+        box-shadow .3s ease;
+      cursor: default;
+    }
+
+    /* ROLE CHIP BERUBAH WARNA KETIKA HOVER */
+    .role-chip:hover {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+      transform: translateY(-4px);
+      box-shadow: 0 7px 16px rgba(65, 105, 225, .25);
     }
 
     .photo-note {
@@ -268,6 +347,7 @@
       font-size: 10px;
     }
 
+    /* MAIN CONTENT */
     main {
       width: min(1120px, calc(100% - 40px));
       margin: 0 auto;
@@ -399,6 +479,7 @@
       transform: none;
     }
 
+    /* INFO SECTION */
     .info {
       margin: 28px 0 54px;
       padding: 22px 24px;
@@ -427,6 +508,7 @@
       line-height: 1.7;
     }
 
+    /* FOOTER */
     footer {
       background: #fff;
       border-top: 1px solid var(--line);
@@ -448,12 +530,14 @@
       color: var(--ink);
     }
 
+    /* RESPONSIVE TABLET */
     @media (max-width: 800px) {
       .grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
+    /* RESPONSIVE MOBILE */
     @media (max-width: 560px) {
       .profile-wrap {
         width: calc(100% - 32px);
@@ -507,16 +591,31 @@
         flex-direction: column;
       }
     }
+
+    /* MENGHORMATI PENGATURAN REDUCE MOTION */
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
   </style>
 </head>
 
 <body>
+
   <header class="topbar">
     <nav class="nav" aria-label="Navigasi utama">
       <a class="brand" href="/" aria-label="DWH UNIPDU Beranda">
         <span class="brand-mark">DWH</span>
         <span>UNIPDU<small>DATA WAREHOUSE PORTAL</small></span>
       </a>
+
       <span class="nav-label">Portal Praktikum Sistem Informasi</span>
     </nav>
   </header>
@@ -524,39 +623,50 @@
   <section class="hero">
     <div class="hero-inner">
       <span class="eyebrow">Academic Practical Portal</span>
+
       <h1>Data Warehouse<br>Practical Laboratory.</h1>
+
       <p>
         Pusat akses aplikasi dan dokumentasi praktikum Data Warehouse.
-        Pilih ruang praktikum untuk membuka aplikasi sesuai materi yang sedang dikerjakan.
+        Pilih ruang praktikum untuk membuka aplikasi sesuai pertemuan.
       </p>
+
       <div class="hero-meta">
         <span>Satu portal terpusat</span>
-        <span>Akses tiap praktikum terpisah</span>
-        <span>UNIPDU Jombang</span>
+        <span>Mudah mengakses tiap praktikum</span>
       </div>
     </div>
   </section>
 
   <section class="profile-wrap" aria-labelledby="profile-name">
     <div class="profile-panel">
+
       <div class="profile-photo">
         <img src="/assets/IMG_9872.JPG" alt="Foto profil Husain Aziz Al Rosyid"
           onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
       </div>
+
       <div class="profile-copy">
         <div class="profile-label">Profile / Pengelola Portal</div>
         <h2 id="profile-name">Husain Aziz Al Rosyid</h2>
-        <p class="profile-subtitle">Mahasiswa Sistem Informasi · Fakultas Sains dan Teknologi · UNIPDU Jombang</p>
+
+        <p class="profile-subtitle">
+          Mahasiswa Sistem Informasi · Fakultas Sains dan Teknologi · UNIPDU Jombang
+        </p>
+
         <div class="role-list" aria-label="Identitas dan peran">
           <span class="role-chip">Ketua Himpunan Mahasiswa Sistem Informasi</span>
           <span class="role-chip">Winner Duta Kampus 2026</span>
         </div>
       </div>
+
     </div>
   </section>
 
   <main>
+
     <section aria-labelledby="practice-title">
+
       <div class="section-head">
         <div>
           <div class="section-kicker">Learning workspace</div>
@@ -566,34 +676,58 @@
       </div>
 
       <div class="grid">
+
         <article class="card">
           <div class="card-top">
             <div class="icon" aria-hidden="true">▦</div>
             <span class="status">Ruang tersedia</span>
           </div>
+
           <h3>Praktikum 5</h3>
-          <p>Simulasi pipeline ETL, Airflow DAG, transformasi data, dan Star Schema Data Warehouse.</p>
-          <a class="card-link" href="/praktikum5/">Buka Praktikum 5 <span>→</span></a>
+
+          <p>
+            Simulasi pipeline ETL, Airflow DAG, transformasi data,
+            dan Star Schema Data Warehouse.
+          </p>
+
+          <a class="card-link" href="/praktikum5/">
+            Buka Praktikum 5 <span>→</span>
+          </a>
         </article>
 
-        <article class="card disabled">
+        <article class="card">
           <div class="card-top">
             <div class="icon" aria-hidden="true">▤</div>
             <span class="status">Ruang tersedia</span>
           </div>
+
           <h3>Praktikum 6</h3>
-          <p>MODERN DATA TRANSFORMATION DENGAN SIMULATOR dbt BERBASIS CLOUD FIRESTORE.</p>
-          <a class="card-link" href="/praktikum6/">Buka Praktikum 6 <span>→</span></a>
+
+          <p>
+            MODERN DATA TRANSFORMATION DENGAN SIMULATOR dbt
+            BERBASIS CLOUD FIRESTORE.
+          </p>
+
+          <a class="card-link" href="/praktikum6/">
+            Buka Praktikum 6 <span>→</span>
+          </a>
         </article>
 
-        <article class="card disabled">
+        <article class="card">
           <div class="card-top">
             <div class="icon" aria-hidden="true">▥</div>
             <span class="status">Ruang tersedia</span>
           </div>
+
           <h3>Praktikum 7</h3>
-          <p>Data Quality, Automated Testing, CI/CD, Observability & Data Catalog.</p>
-          <a class="card-link" href="/praktikum7/">Buka Praktikum 7 <span>→</span></a>
+
+          <p>
+            Data Quality, Automated Testing, CI/CD, Observability & Data Catalog.
+          </p>
+
+          <a class="card-link" href="/praktikum7/">
+            Buka Praktikum 7 <span>→</span>
+          </a>
         </article>
 
         <article class="card">
@@ -601,9 +735,17 @@
             <div class="icon" aria-hidden="true">▦</div>
             <span class="status">Ruang tersedia</span>
           </div>
+
           <h3>UTS</h3>
-          <p>Audit Kualitas Data, Automated Testing, CI/CD Gate & Observability: Studi Kasus Integrasi SIAKAD & Koperasi Kampus.</p>
-          <a class="card-link" href="/uts/">Buka UTS <span>→</span></a>
+
+          <p>
+            Audit Kualitas Data, Automated Testing, CI/CD Gate & Observability:
+            Studi Kasus Integrasi SIAKAD & Koperasi Kampus.
+          </p>
+
+          <a class="card-link" href="/uts/">
+            Buka UTS <span>→</span>
+          </a>
         </article>
 
         <article class="card">
@@ -611,42 +753,70 @@
             <div class="icon" aria-hidden="true">▤</div>
             <span class="status">Ruang tersedia</span>
           </div>
+
           <h3>Praktikum 9</h3>
-          <p>DATA LAKEHOUSE MEDALLION ARCHITECTURE, ACID COMMIT, & TIME TRAVEL BERBASIS CLOUD FIRESTORE.</p>
-          <a class="card-link" href="/praktikum9/">Buka Praktikum 9 <span>→</span></a>
+
+          <p>
+            DATA LAKEHOUSE MEDALLION ARCHITECTURE, ACID COMMIT,
+            & TIME TRAVEL BERBASIS CLOUD FIRESTORE.
+          </p>
+
+          <a class="card-link" href="/praktikum9/">
+            Buka Praktikum 9 <span>→</span>
+          </a>
         </article>
 
-        <article class="card disabled">
+        <article class="card">
           <div class="card-top">
             <div class="icon" aria-hidden="true">▥</div>
             <span class="status">Ruang tersedia</span>
           </div>
+
           <h3>Praktikum 10</h3>
-          <p>FIREBASE SEMANTIC LAYER & EXECUTIVE OLAP BI PORTAL.</p>
-          <a class="card-link" href="/praktikum10/">Buka Praktikum 10 <span>→</span></a>
+
+          <p>
+            FIREBASE SEMANTIC LAYER & EXECUTIVE OLAP BI PORTAL.
+          </p>
+
+          <a class="card-link" href="/praktikum10/">
+            Buka Praktikum 10 <span>→</span>
+          </a>
         </article>
+
       </div>
     </section>
 
     <aside class="info">
       <div class="info-icon" aria-hidden="true">ℹ</div>
+
       <div>
         <strong>Perhatian!</strong>
-        <p>Pastikan Anda telah memiliki akun praktikum dan login sebelum mengakses ruang praktikum. Hubungi pengelola
-          portal jika mengalami kendala.</p>
+
+        <p>
+          Pastikan Anda telah memiliki akun praktikum dan login sebelum
+          mengakses ruang praktikum. Hubungi pengelola portal jika mengalami kendala.
+        </p>
       </div>
     </aside>
+
   </main>
 
   <footer>
     <div class="footer-inner">
-      <span><strong>DWH UNIPDU</strong> · Data Warehouse Practical Portal</span>
-      <span>© <span id="year"></span> · Sistem Informasi</span>
+      <span>
+        <strong>DWH UNIPDU</strong> · Data Warehouse Practical Portal
+      </span>
+
+      <span>
+        © <span id="year"></span> · Sistem Informasi
+      </span>
     </div>
   </footer>
+
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
   </script>
+
 </body>
 
 </html>
