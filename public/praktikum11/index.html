@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Firebase Dual-Storage Feature Store & AS-OF Join Explorer - S1 SI Unipdu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, sans-serif
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f0f4f8;
+      color: #2d3748
+    }
+
+    .c {
+      max-width: 1280px;
+      margin: 0 auto 18px;
+      background: #fff;
+      border: 1px solid #cbd5e0;
+      border-radius: 8px;
+      padding: 20px
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      color: #00bcd4;
+      font-size: 23px
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      color: #2b6cb0;
+      font-size: 17px;
+      border-bottom: 2px solid #edf2f7;
+      padding-bottom: 6px
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: end
+    }
+
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 12px
+    }
+
+    .card {
+      border-radius: 8px;
+      padding: 14px;
+      border: 2px solid #cbd5e0;
+      background: #f7fafc
+    }
+
+    .c1 {
+      border-color: #805ad5
+    }
+
+    .c2 {
+      border-color: #3182ce
+    }
+
+    .c3 {
+      border-color: #38a169
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      font-size: 12px;
+      margin-bottom: 3px;
+      color: #1a365d
+    }
+
+    input[type=text],
+    input[type=date],
+    input[type=number],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      font: 12px Consolas, monospace
+    }
+
+    textarea {
+      height: 210px;
+      resize: vertical
+    }
+
+    .preset-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 6px 0 8px
+    }
+
+    .b-sm {
+      padding: 6px 10px;
+      font-size: 12px
+    }
+
+    .sum-grid {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px
+    }
+
+    .pill {
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      border: 1px solid #cbd5e0;
+      background: #f7fafc
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 10px
+    }
+
+    .guide-box {
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      border: 1px solid #cbd5e0;
+      font-weight: normal
+    }
+
+    .guide-box b {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 12.5px
+    }
+
+    .ac-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 260px;
+      max-width: 360px
+    }
+
+    .ac-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center
+    }
+
+    .ac-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: #fff;
+      border: 1px solid #3182ce;
+      border-radius: 6px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .12);
+      max-height: 230px;
+      overflow-y: auto;
+      margin-top: 4px
+    }
+
+    .ac-item {
+      padding: 7px 10px;
+      cursor: pointer;
+      border-bottom: 1px solid #edf2f7;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center
+    }
+
+    .ac-item:last-child {
+      border-bottom: 0
+    }
+
+    .ac-item:hover,
+    .ac-item.active {
+      background: #ebf8ff;
+      color: #1a365d
+    }
+
+    .ac-meta {
+      font-size: 11px;
+      color: #718096;
+      font-family: Consolas, monospace
+    }
+
+    .explain-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 6px;
+      background: #f7fafc;
+      border: 1px solid #cbd5e0;
+      border-left: 4px solid #38a169;
+      font-size: 12.5px;
+      line-height: 1.5
+    }
+
+    .explain-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px
+    }
+
+    .explain-box li {
+      margin-bottom: 3px
+    }
+
+    .step-box {
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: #edf2f7;
+      border: 1px solid #cbd5e0;
+      font-size: 12.5px;
+      line-height: 1.5
+    }
+
+    .step-box ol {
+      margin: 4px 0 0;
+      padding-left: 20px
+    }
+
+    .story-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 6px;
+      background: #ebf8ff;
+      border: 1px solid #90cdf4;
+      border-left: 5px solid #0284c7;
+      font-size: 13px;
+      line-height: 1.55
+    }
+
+    details.glossary {
+      margin-top: 10px;
+      background: #f7fafc;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12.5px
+    }
+
+    details.glossary summary {
+      cursor: pointer;
+      font-weight: bold;
+      color: #2b6cb0
+    }
+
+    .flow-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 12px
+    }
+
+    .flow-step {
+      background: #fff;
+      border: 1px solid #90cdf4;
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-weight: 600;
+      color: #1a365d
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-weight: bold;
+      font-size: 13px;
+      color: #fff
+    }
+
+    .b1 {
+      background: #0284c7
+    }
+
+    .b2 {
+      background: #38a169
+    }
+
+    .b3 {
+      background: #805ad5
+    }
+
+    .b4 {
+      background: #dd6b20
+    }
+
+    .b5 {
+      background: #e53e3e
+    }
+
+    .b6 {
+      background: #718096
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 8px
+    }
+
+    th {
+      background: #2b6cb0;
+      color: #fff;
+      padding: 6px;
+      text-align: left
+    }
+
+    td {
+      padding: 5px 6px;
+      border: 1px solid #cbd5e0
+    }
+
+    .leak {
+      background: #fff5f5;
+      color: #9b2c2c;
+      font-weight: bold
+    }
+
+    .ok {
+      background: #f0fff4;
+      color: #22543d;
+      font-weight: bold
+    }
+
+    .exp {
+      background: #fffaf0;
+      color: #c05621;
+      font-weight: bold
+    }
+
+    #log {
+      background: #1a202c;
+      color: #68d391;
+      padding: 10px;
+      border-radius: 6px;
+      font: 12px Consolas, monospace;
+      height: 140px;
+      overflow: auto;
+      white-space: pre-wrap
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="c">
+    <h1>FIREBASE DUAL-STORAGE FEATURE STORE &amp; AS-OF JOIN EXPLORER (Minggu 11 • Milestone 3)</h1>
+    <div style="font-size:13px;color:#4a5568">Feature Registry (<code>_feature_registry</code>) &bull; Offline
+      Historical Store &bull; Online O(1) Store &bull; Pembuktian Anti Data Leakage</div>
+    <div class="story-box">
+      <b>💡 Inti Praktikum (Versi Sederhana):</b> Bayangkan kita melatih AI untuk menebak pelanggan yang akan berhenti
+      belanja (<i>churn</i>). Jika kejadian yang mau ditebak terjadi pada <b>5 September</b>, AI <b>dilarang mengintip
+        transaksi Oktober</b> (itu curang / <i>Data Leakage</i>). Karena itu kita membuat <b>2 gudang</b>: <b>Offline
+        Store</b> (catatan sejarah per tanggal untuk latihan AI yang adil) dan <b>Online Store</b> (1 ringkasan terbaru
+      agar aplikasi membaca sangat cepat).
+      <div class="flow-pills">
+        <span class="flow-step">1️⃣ Muat Data DWH</span>
+        <span class="flow-step">2️⃣ Suntik Sampel Agu–Okt</span>
+        <span class="flow-step">3️⃣ Materialisasi 3 Snapshot (Panel 1)</span>
+        <span class="flow-step">4️⃣ Uji Kebocoran AS-OF Join (Panel 2)</span>
+        <span class="flow-step">5️⃣ Cek Baca Cepat Online 1x (Panel 3)</span>
+      </div>
+    </div>
+    <details class="glossary">
+      <summary>📖 Kamus Istilah &amp; Contoh Hitung Manual (Klik untuk memahami angka Rp7.350.000 &amp; istilah teknis)
+      </summary>
+      <div style="margin-top:8px;line-height:1.55">
+        <b>1. Contoh Hitung Nyata untuk Pelanggan <code>CUST-FS-01</code>:</b>
+        <ul style="margin:4px 0 8px;padding-left:20px">
+          <li><b>Agustus:</b> Belanja <code>2026-08-08</code> (neto <code>Rp4.500.000</code>, diskon
+            <code>Rp500.000</code>) + <code>2026-08-22</code> (neto <code>Rp2.850.000</code>, diskon
+            <code>Rp150.000</code>).<br>
+            &rarr; Saat difoto/snapshot akhir bulan <b><code>2026-08-31</code></b>: Belanja 30 hari =
+            <code>4.500.000 + 2.850.000 = Rp7.350.000</code>, Frekuensi 90 hari = <code>2 kali</code>, Diskon =
+            <code>650rb / 8jt = 8.13%</code>, Jarak transaksi terakhir (<i>Recency</i>) = <code>9 hari</code> (22 Agu ke
+            31 Agu).</li>
+          <li><b>September:</b> Belanja <code>2026-09-12</code> (neto <code>Rp960.000</code>).<br>
+            &rarr; Saat snapshot <b><code>2026-09-30</code></b>: Belanja 30 hari = <code>Rp960.000</code>, Frekuensi 90
+            hari = <code>3 kali</code> (2 Agu + 1 Sep), Jarak terakhir = <code>18 hari</code>.</li>
+          <li><b>Oktober:</b> Tidak belanja sama sekali.<br>
+            &rarr; Saat snapshot <b><code>2026-10-31</code></b>: Belanja 30 hari = <code>Rp0</code>, Jarak transaksi
+            terakhir = <code>49 hari</code> sejak 12 Sep.</li>
+        </ul>
+        <b>2. Arti Istilah Penting:</b>
+        <ul style="margin:4px 0 0;padding-left:20px">
+          <li><b>is_churn:</b> <code>0</code> = pelanggan masih aktif belanja; <code>1</code> = pelanggan berhenti
+            belanja (churn).</li>
+          <li><b>Data Leakage (Bocor):</b> Kesalahan melatih AI menggunakan data masa depan yang belum terjadi pada
+            tanggal kejadian.</li>
+          <li><b>Train-Serve Skew:</b> Rumus saat latihan AI berbeda dengan rumus saat aplikasi berjalan. Dicegah dengan
+            memakai <b>1 fungsi hitung tunggal</b>.</li>
+          <li><b>TTL (Time-To-Live):</b> Batas umur snapshot (default <code>90 hari</code>). Jika lebih tua dari 90
+            hari, fitur dianggap basi dan ditolak.</li>
+          <li><b>Cold-Start:</b> Pelanggan baru yang belum punya transaksi/snapshot sama sekali.</li>
+        </ul>
+      </div>
+    </details>
+    <div class="row" style="margin-top:12px">
+      <div style="flex:2;min-width:220px"><label>Project ID Firebase Anda (Ganti ke ID proyek Anda, mis.
+          <code>mk-dw-20261</code>)</label><input type="text" id="pid" value="dwh-unipdu-4124031"></div>
+      <div><button class="b1" onclick="loadSourceOrders()">📥 1. Muat Transaksi Sumber (DWH + Multi-Bulan)</button>
+      </div>
+      <div><button class="b4" onclick="seedMultiMonthOrders()">🧪 2. Suntik Sampel Transaksi Multi-Bulan
+          (Agu–Okt)</button></div>
+      <div><button class="b6" onclick="refreshCounters()">🔄 Segarkan Status</button></div>
+    </div>
+    <div class="grid3">
+      <div class="card c1"><b style="color:#553c9a">1. FEATURE REGISTRY (Katalog)</b>
+        <div id="stReg" style="font-size:21px;font-weight:bold;margin:4px 0">- views</div><small>Koleksi:
+          <code>_feature_registry</code></small>
+      </div>
+      <div class="card c2"><b style="color:#2b6cb0">2. OFFLINE STORE (Sejarah Latihan AI)</b>
+        <div id="stOff" style="font-size:21px;font-weight:bold;margin:4px 0">- snapshots</div><small>Koleksi:
+          <code>feature_offline_customer_stats</code></small>
+      </div>
+      <div class="card c3"><b style="color:#276749">3. ONLINE STORE (Baca Cepat O(1))</b>
+        <div id="stOn" style="font-size:21px;font-weight:bold;margin:4px 0">- entitas</div><small>Koleksi:
+          <code>feature_online_customer_latest</code></small>
+      </div>
+    </div>
+  </div>
+
+  <div class="c">
+    <h2>Panel 1: Hitung &amp; Simpan Fitur ke 2 Gudang (Anti Train-Serve Skew)</h2>
+    <div class="guide-grid" style="margin-top:0;margin-bottom:10px">
+      <div class="guide-box" style="background:#faf5ff;border-color:#d6bcfa"><b>1. Dual-Storage (2 Gudang
+          Sekaligus)</b>Hasil hitungan ditulis ke <b>Offline Store</b> (banyak tanggal untuk melatih AI di Panel 2) dan
+        <b>Online Store</b> (1 kondisi terbaru untuk aplikasi cepat di Panel 3).</div>
+      <div class="guide-box ok"><b>2. Rumus Tunggal (Anti Train-Serve Skew)</b>Baik Offline maupun Online dihitung oleh
+        <b>1 fungsi yang sama</b> (<code>computeCustomerFeaturesAsOf</code>), jadi hitungan saat latihan AI dan saat
+        aplikasi berjalan pasti sama persis.</div>
+      <div class="guide-box" style="background:#ebf8ff;border-color:#90cdf4"><b>3. Batas Umur Data (TTL)</b>Default
+        <code>90 hari</code>. Artinya snapshot fitur maksimal masih dianggap segar sampai 90 hari; jika lebih tua akan
+        ditolak di Panel 2.</div>
+    </div>
+    <div class="row">
+      <div style="flex:1;min-width:170px"><label>Tanggal Snapshot (Untuk Uji 1 Tanggal)</label><input type="date"
+          id="snapDate" value="2026-08-31"></div>
+      <div style="flex:1;min-width:130px"><label>TTL Fitur (Hari)</label><input type="number" id="ttlDays" value="90"
+          min="1"></div>
+      <div><button class="b3" onclick="materializeThreeSnapshots()">🚀 3. Materialisasi 3 Snapshot Sekaligus (Agu, Sep,
+          Okt) — Disarankan</button></div>
+      <div><button class="b2" onclick="materializeSingleDate()">⚙️ Uji Materialisasi 1 Tanggal Saja</button></div>
+    </div>
+    <div style="font-size:12px;color:#4a5568;margin-top:6px">4 fitur yang dihitung per tanggal snapshot:
+      <code>total_belanja_30d</code> (belanja bersih 30 hari terakhir), <code>frekuensi_transaksi_90d</code> (jumlah
+      beli 90 hari), <code>rasio_diskon_90d</code> (% diskon 90 hari), <code>hari_sejak_transaksi_terakhir</code> (jarak
+      hari beli terakhir).</div>
+    <div id="matOut"></div>
+  </div>
+
+  <div class="c">
+    <h2>Panel 2: Uji Kejujuran Data Latih (Cara Salah/Naive vs. Cara Benar/AS-OF)</h2>
+    <label>Pilih Preset Skenario Observasi (atau edit JSON secara manual):</label>
+    <div class="preset-bar">
+      <button class="b3 b-sm" onclick="loadObsPreset('all')">📋 Semua Variasi (14 Kasus)</button>
+      <button class="b2 b-sm" onclick="loadObsPreset('easy')">🌱 Mulai Mudah (4 Kasus Inti)</button>
+      <button class="b5 b-sm" onclick="loadObsPreset('leak')">⚠️ Fokus Kebocoran (DWH + Multi-Bulan)</button>
+      <button class="b4 b-sm" onclick="loadObsPreset('ttl')">⏳ Fokus Uji Batas TTL, Pre-Snapshot &amp;
+        Cold-Start</button>
+      <button class="b6 b-sm" onclick="loadObsPreset('basic')">🔄 Skenario Dasar (6 Kasus Awal)</button>
+    </div>
+    <label>Daftar Kejadian Pelanggan yang Mau Dilatih AI (<code>event_timestamp</code> = tanggal kejadian,
+      <code>is_churn</code>: <b>0</b> = Aktif, <b>1</b> = Berhenti/Churn):</label>
+    <textarea id="obsIn"></textarea>
+    <div class="row" style="margin-top:8px">
+      <div><button class="b1" onclick="runComparisonJoin()">⚖️ 4. Jalankan Perbandingan Naive Join vs. AS-OF
+          Join</button></div>
+      <div><button class="b2" onclick="downloadTrainingCsv()">⬇️ Unduh Dataset Latih Bebas Leakage (.CSV untuk
+          M12)</button></div>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-box ok"><b>✅ Kenapa KONSISTEN &amp; VALID?</b>Aman! Tanggal kejadian berlangsung
+        <b>sesudah/tepat pada</b> snapshot terakhir (<code>feature_timestamp &le; event_timestamp</code>) dan umurnya
+        masih dalam <code>TTL</code>. Tidak ada data masa depan yang ikut terbaca.</div>
+      <div class="guide-box leak"><b>⚠️ Kenapa NAIVE BOCOR (Curang)?</b>Cara Naive langsung mengambil <b>Online Store
+          terbaru</b> yang tanggalnya <b>di masa depan</b> (<code>feature_timestamp &gt; event_timestamp</code>).
+        Akibatnya AI mengintip belanja masa depan! AS-OF mencegahnya dengan mundur ke snapshot sebelum kejadian.</div>
+      <div class="guide-box exp"><b>⏳ Kenapa DITOLAK AS-OF (NULL)?</b>Demi menjaga kualitas data latih:
+        <b>Pre-Snapshot</b> (kejadian sebelum snapshot pertama ada), <b>Expired</b> (data sudah lebih tua dari batas
+        <code>TTL</code>), atau <b>Cold-Start</b> (pelanggan baru belum punya data).</div>
+    </div>
+    <div id="joinOut" style="overflow-x:auto;margin-top:10px"><i style="font-size:13px;color:#718096">Jalankan langkah
+        1, 2, 3 terlebih dahulu lalu klik tombol perbandingan di atas.</i></div>
+  </div>
+
+  <div class="c">
+    <h2>Panel 3: Baca Cepat Fitur Online (1 Kali Baca / O(1) Real-Time Serving)</h2>
+    <div class="guide-grid" style="margin-top:0;margin-bottom:12px">
+      <div class="guide-box ok"><b>⚡ Kenapa Cepat (O(1))?</b>Saat aplikasi berjalan, sistem <b>tidak menghitung
+          ulang</b> nota belanja satu per satu (lambat). Nilai belanja &amp; diskon pelanggan sudah siap pakai dalam
+        <b>1 dokumen khusus</b> di <code>feature_online_customer_latest/{id_pelanggan_nk}</code>.</div>
+      <div class="guide-box" style="background:#ebf8ff;border-color:#90cdf4"><b>🎯 Kapan Dipakai?</b>Dipakai saat
+        pelanggan membuka aplikasi/checkout dan AI butuh profil terbaru pelanggan dalam hitungan milidetik dengan
+        <b>tepat 1 kali baca dokumen</b>.</div>
+    </div>
+    <div class="row">
+      <div class="ac-wrap" id="cidWrap">
+        <label>Pilih / Ketik ID Pelanggan</label>
+        <div class="ac-input-row">
+          <input type="text" id="onlineCid" value="CUST-FS-01" placeholder="Ketik ID atau nama pelanggan..."
+            autocomplete="off" onfocus="openCidDropdown(false)" oninput="openCidDropdown(true)"
+            onkeydown="handleCidKey(event)">
+          <button type="button" class="b6 b-sm" onclick="toggleCidDropdown()" title="Lihat daftar pelanggan">▾</button>
+        </div>
+        <div id="cidDrop" class="ac-list" hidden></div>
+      </div>
+      <div><button class="b2" onclick="lookupOnlineFeature()">⚡ 5. Ambil Fitur Online (1 Read O(1))</button></div>
+      <div id="latBox"
+        style="padding:8px 14px;background:#1a202c;color:#68d391;border-radius:6px;font:12px Consolas,monospace">
+        Latency: - ms | Reads: 0</div>
+    </div>
+    <div id="onlineOut" style="margin-top:10px;overflow-x:auto"><i style="font-size:13px;color:#718096">Pilih atau ketik
+        ID pelanggan di atas, lalu klik tombol hijau untuk membaca 1 dokumen dari Online Store.</i></div>
+  </div>
+
+  <div class="c">
+    <h2>Panel 4: Console Log &amp; Inspektor Isi Database Firestore</h2>
+    <div class="step-box" style="margin-bottom:8px">
+      <b>🔍 Tips Mengecek Bukti di Firestore:</b> Pilih <code>feature_offline_customer_stats</code> untuk melihat 1
+      pelanggan punya <b>banyak snapshot tanggal</b> (untuk latihan AI), lalu bandingkan dengan
+      <code>feature_online_customer_latest</code> yang hanya menyimpan <b>1 baris terbaru</b> per pelanggan. Jika ingin
+      mencocokkan hitungan manual, cek <code>feature_source_orders</code>.
+    </div>
+    <div id="log">[READY] Ikuti 5 langkah di atas: isi Project ID -> 1. Muat Transaksi -> 2. Suntik Sampel -> 3.
+      Materialisasi 3 Snapshot -> 4. Bandingkan -> 5. Online Lookup.</div>
+    <div class="row" style="margin-top:10px">
+      <div style="width:340px"><select id="colSel">
+          <option value="_feature_registry">_feature_registry (Katalog Metadata)</option>
+          <option value="feature_offline_customer_stats">feature_offline_customer_stats (Offline Store)</option>
+          <option value="feature_online_customer_latest">feature_online_customer_latest (Online Store)</option>
+          <option value="feature_source_orders">feature_source_orders (Tambahan Multi-Bulan)</option>
+        </select></div>
+      <div><button class="b1" onclick="inspectCol()">🔍 Inspeksi Koleksi</button></div>
+    </div>
+    <div id="inspOut" style="overflow-x:auto"></div>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id), pid = () => $("pid").value.trim();
+    const BASE = p => `https://firestore.googleapis.com/v1/projects/${p}/databases/(default)/documents`;
+    const docId = v => String(v).replace(/[\/\s]+/g, "_");
+    const rn = (p, c, id) => `projects/${p}/databases/(default)/documents/${c}/${id}`;
+    const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const log = m => { const b = $("log"); b.textContent += `\n[${new Date().toLocaleTimeString()}] ${m}`; b.scrollTop = b.scrollHeight; };
+    const toF = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v == null || Number.isNaN(v) ? { nullValue: null } : typeof v === "boolean" ? { booleanValue: v } : Number.isInteger(v) ? { integerValue: String(v) } : typeof v === "number" ? { doubleValue: v } : { stringValue: String(v) }]));
+    const fromF = d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, "integerValue" in v ? parseInt(v.integerValue, 10) : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue : "nullValue" in v ? null : v.stringValue]));
+    const upd = (p, c, id, o) => ({ update: { name: rn(p, c, docId(id)), fields: toF(o) } });
+
+    let ORDERS = [], LAST_ASOF_ROWS = [], CUSTOMER_CHOICES = [], DWH_NAMES = {}, CID_SYNCED_PID = "", CID_ACTIVE_IDX = -1, CID_USE_FILTER = false;
+
+    const DEFAULT_CUSTOMERS = [
+      { id: "CUST-FS-01", meta: "Sampel Multi-Bulan" },
+      { id: "CUST-FS-02", meta: "Sampel Multi-Bulan" },
+      { id: "CUST-FS-03", meta: "Sampel Multi-Bulan" },
+      { id: "CUST-001", meta: "DWH Pelanggan" },
+      { id: "CUST-002", meta: "DWH Pelanggan" },
+      { id: "CUST-003", meta: "DWH Pelanggan" },
+      { id: "CUST-004", meta: "DWH Pelanggan" },
+      { id: "CUST-005", meta: "DWH Pelanggan" },
+      { id: "CUST-006", meta: "DWH Pelanggan" },
+      { id: "CUST-007", meta: "DWH Pelanggan" },
+      { id: "CUST-008", meta: "DWH Pelanggan" },
+      { id: "CUST-009", meta: "DWH Pelanggan" },
+      { id: "CUST-010", meta: "DWH Pelanggan" }
+    ];
+    CUSTOMER_CHOICES = [...DEFAULT_CUSTOMERS];
+
+    function updateCustomerChoices(onlineRows = [], dwhCustRows = [], orderRows = []) {
+      dwhCustRows.forEach(c => { if (c.id_pelanggan_nk && c.nama_pelanggan) DWH_NAMES[c.id_pelanggan_nk] = c.nama_pelanggan; });
+      const map = new Map();
+      orderRows.forEach(o => {
+        const id = o.id_pelanggan_nk;
+        if (id && !map.has(id)) map.set(id, { id, name: DWH_NAMES[id] || "", meta: "Dari Sumber Transaksi" });
+      });
+      onlineRows.forEach(r => {
+        const id = r.id_pelanggan_nk;
+        if (!id) return;
+        const prev = map.get(id) || { id, name: DWH_NAMES[id] || "" };
+        map.set(id, { id, name: prev.name || DWH_NAMES[id] || "", meta: `Online: ${r.feature_timestamp || "-"}` });
+      });
+      if (map.size) {
+        CUSTOMER_CHOICES = [...map.values()].sort((a, b) => a.id.localeCompare(b.id));
+        CID_SYNCED_PID = pid();
+      }
+    }
+
+    async function ensureCustomersLoaded() {
+      const curPid = pid();
+      if (!curPid || CID_SYNCED_PID === curPid) return;
+      try {
+        const [onRows, dplRows] = await Promise.all([
+          listAll("feature_online_customer_latest"),
+          listAll("dbt_dim_pelanggan").catch(() => [])
+        ]);
+        if (onRows.length || dplRows.length) {
+          updateCustomerChoices(onRows, dplRows, ORDERS);
+          if (!$("cidDrop").hidden) renderCidDropdown(CID_USE_FILTER);
+        }
+      } catch (_) { /* diam agar tidak membanjiri log sebelum Project ID valid */ }
+    }
+
+    function getFilteredCustomers(useFilter) {
+      const q = useFilter ? $("onlineCid").value.trim().toLowerCase() : "";
+      if (!q) return CUSTOMER_CHOICES;
+      return CUSTOMER_CHOICES.filter(c =>
+        c.id.toLowerCase().includes(q) ||
+        (c.name && c.name.toLowerCase().includes(q)) ||
+        (c.meta && c.meta.toLowerCase().includes(q))
+      );
+    }
+
+    function renderCidDropdown(useFilter) {
+      CID_USE_FILTER = useFilter;
+      const box = $("cidDrop"), list = getFilteredCustomers(useFilter);
+      if (!list.length) {
+        box.innerHTML = `<div class="ac-item" style="color:#718096;cursor:default">Tidak ada ID yang cocok — Anda tetap bisa lookup manual untuk uji Cold-Start (404).</div>`;
+        box.hidden = false;
+        CID_ACTIVE_IDX = -1;
+        return;
+      }
+      const curVal = $("onlineCid").value.trim();
+      box.innerHTML = list.map((c, idx) => {
+        const isCur = c.id === curVal;
+        const isAct = idx === CID_ACTIVE_IDX || (!useFilter && CID_ACTIVE_IDX === -1 && isCur);
+        const labelTxt = c.name ? `<b>${esc(c.id)}</b> &mdash; ${esc(c.name)}` : `<b>${esc(c.id)}</b>`;
+        return `<div class="ac-item${isAct ? " active" : ""}" data-cid="${esc(c.id)}"><span>${labelTxt}</span><span class="ac-meta">${esc(c.meta)}</span></div>`;
+      }).join("");
+      box.hidden = false;
+    }
+
+    function openCidDropdown(useFilter) {
+      CID_ACTIVE_IDX = -1;
+      renderCidDropdown(useFilter);
+      ensureCustomersLoaded();
+    }
+
+    function toggleCidDropdown() {
+      const box = $("cidDrop");
+      if (box.hidden) { $("onlineCid").focus(); openCidDropdown(false); }
+      else box.hidden = true;
+    }
+
+    function selectCid(id) {
+      $("onlineCid").value = id;
+      $("cidDrop").hidden = true;
+      CID_ACTIVE_IDX = -1;
+      lookupOnlineFeature();
+    }
+
+    function handleCidKey(e) {
+      const box = $("cidDrop");
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (box.hidden) openCidDropdown(false);
+        const curList = getFilteredCustomers(CID_USE_FILTER);
+        if (curList.length) { CID_ACTIVE_IDX = (CID_ACTIVE_IDX + 1) % curList.length; renderCidDropdown(CID_USE_FILTER); }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        const curList = getFilteredCustomers(CID_USE_FILTER);
+        if (!box.hidden && curList.length) { CID_ACTIVE_IDX = (CID_ACTIVE_IDX - 1 + curList.length) % curList.length; renderCidDropdown(CID_USE_FILTER); }
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const shown = getFilteredCustomers(CID_USE_FILTER);
+        if (!box.hidden && CID_ACTIVE_IDX >= 0 && shown[CID_ACTIVE_IDX]) selectCid(shown[CID_ACTIVE_IDX].id);
+        else { box.hidden = true; lookupOnlineFeature(); }
+      } else if (e.key === "Escape") {
+        box.hidden = true;
+      }
+    }
+
+    $("cidDrop").addEventListener("mousedown", e => {
+      const item = e.target.closest("[data-cid]");
+      if (item) { e.preventDefault(); selectCid(item.getAttribute("data-cid")); }
+    });
+
+    $("pid").addEventListener("input", () => { CID_SYNCED_PID = ""; DWH_NAMES = {}; });
+
+    document.addEventListener("click", e => {
+      const wrap = $("cidWrap");
+      if (wrap && !wrap.contains(e.target)) $("cidDrop").hidden = true;
+    });
+
+    const OBS_PRESETS = {
+      all: [
+        { obs_id: "OBS-01", id_pelanggan_nk: "CUST-FS-01", event_timestamp: "2026-09-05", is_churn: 0 },
+        { obs_id: "OBS-02", id_pelanggan_nk: "CUST-FS-01", event_timestamp: "2026-10-05", is_churn: 0 },
+        { obs_id: "OBS-03", id_pelanggan_nk: "CUST-FS-01", event_timestamp: "2026-11-05", is_churn: 1 },
+        { obs_id: "OBS-04", id_pelanggan_nk: "CUST-FS-02", event_timestamp: "2026-08-20", is_churn: 0 },
+        { obs_id: "OBS-05", id_pelanggan_nk: "CUST-FS-02", event_timestamp: "2026-09-10", is_churn: 0 },
+        { obs_id: "OBS-06", id_pelanggan_nk: "CUST-FS-02", event_timestamp: "2026-11-05", is_churn: 0 },
+        { obs_id: "OBS-07", id_pelanggan_nk: "CUST-FS-03", event_timestamp: "2026-11-25", is_churn: 1 },
+        { obs_id: "OBS-08", id_pelanggan_nk: "CUST-001", event_timestamp: "2026-09-15", is_churn: 1 },
+        { obs_id: "OBS-09", id_pelanggan_nk: "CUST-008", event_timestamp: "2026-10-10", is_churn: 0 },
+        { obs_id: "OBS-10", id_pelanggan_nk: "CUST-009", event_timestamp: "2026-09-02", is_churn: 0 },
+        { obs_id: "OBS-11", id_pelanggan_nk: "CUST-010", event_timestamp: "2026-09-30", is_churn: 0 },
+        { obs_id: "OBS-12", id_pelanggan_nk: "CUST-009", event_timestamp: "2027-01-29", is_churn: 1 },
+        { obs_id: "OBS-13", id_pelanggan_nk: "CUST-003", event_timestamp: "2027-02-15", is_churn: 1 },
+        { obs_id: "OBS-14", id_pelanggan_nk: "CUST-NEW-99", event_timestamp: "2026-11-10", is_churn: 0 }
+      ],
+      easy: [
+        { obs_id: "MUDAH-01", id_pelanggan_nk: "CUST-FS-01", event_timestamp: "2026-09-05", is_churn: 0 },
+        { obs_id: "MUDAH-02", id_pelanggan_nk: "CUST-FS-01", event_timestamp: "2026-11-05", is_churn: 1 },
+        { obs_id: "MUDAH-03", id_pelanggan_nk: "CUST-003", event_timestamp: "2027-02-15", is_churn: 1 },
+        { obs_id: "MUDAH-04", id_pelanggan_nk: "CUST-NEW-99", event_timestamp: "2026-11-10", is_churn: 0 }
+      ],
+      leak: [
+        { obs_id: "LEAK-01", id_pelanggan_nk: "CUST-FS-01", event_timestamp: "2026-09-05", is_churn: 0 },
+        { obs_id: "LEAK-02", id_pelanggan_nk: "CUST-FS-01", event_timestamp: "2026-10-05", is_churn: 0 },
+        { obs_id: "LEAK-03", id_pelanggan_nk: "CUST-FS-02", event_timestamp: "2026-09-10", is_churn: 0 },
+        { obs_id: "LEAK-04", id_pelanggan_nk: "CUST-001", event_timestamp: "2026-09-15", is_churn: 1 },
+        { obs_id: "LEAK-05", id_pelanggan_nk: "CUST-008", event_timestamp: "2026-10-10", is_churn: 0 },
+        { obs_id: "LEAK-06", id_pelanggan_nk: "CUST-009", event_timestamp: "2026-09-02", is_churn: 0 },
+        { obs_id: "LEAK-07", id_pelanggan_nk: "CUST-010", event_timestamp: "2026-09-30", is_churn: 0 }
+      ],
+      ttl: [
+        { obs_id: "EDGE-01", id_pelanggan_nk: "CUST-FS-02", event_timestamp: "2026-08-20", is_churn: 0 },
+        { obs_id: "EDGE-02", id_pelanggan_nk: "CUST-010", event_timestamp: "2026-09-30", is_churn: 0 },
+        { obs_id: "EDGE-03", id_pelanggan_nk: "CUST-009", event_timestamp: "2027-01-29", is_churn: 1 },
+        { obs_id: "EDGE-04", id_pelanggan_nk: "CUST-009", event_timestamp: "2027-01-30", is_churn: 1 },
+        { obs_id: "EDGE-05", id_pelanggan_nk: "CUST-003", event_timestamp: "2027-02-15", is_churn: 1 },
+        { obs_id: "EDGE-06", id_pelanggan_nk: "CUST-NEW-99", event_timestamp: "2026-11-10", is_churn: 0 }
+      ],
+      basic: [
+        { obs_id: "OBS-01", id_pelanggan_nk: "CUST-FS-01", event_timestamp: "2026-09-05", is_churn: 0 },
+        { obs_id: "OBS-02", id_pelanggan_nk: "CUST-FS-01", event_timestamp: "2026-10-05", is_churn: 0 },
+        { obs_id: "OBS-03", id_pelanggan_nk: "CUST-FS-01", event_timestamp: "2026-11-05", is_churn: 1 },
+        { obs_id: "OBS-04", id_pelanggan_nk: "CUST-FS-02", event_timestamp: "2026-09-10", is_churn: 0 },
+        { obs_id: "OBS-05", id_pelanggan_nk: "CUST-FS-02", event_timestamp: "2026-11-05", is_churn: 0 },
+        { obs_id: "OBS-06", id_pelanggan_nk: "CUST-FS-03", event_timestamp: "2026-11-25", is_churn: 1 }
+      ]
+    };
+
+    function loadObsPreset(key) {
+      const list = OBS_PRESETS[key] || OBS_PRESETS.all;
+      $("obsIn").value = JSON.stringify(list, null, 2);
+      log(`Preset observasi '${key}' dimuat (${list.length} baris). Klik Jalankan Perbandingan untuk mengevaluasi.`);
+    }
+
+    $("obsIn").value = JSON.stringify(OBS_PRESETS.all, null, 2);
+
+    async function listAll(coll) {
+      const rows = []; let tok = "";
+      do {
+        const res = await fetch(`${BASE(pid())}/${coll}?pageSize=300${tok ? "&pageToken=" + encodeURIComponent(tok) : ""}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status} saat membaca ${coll}`);
+        const j = await res.json();
+        (j.documents || []).forEach(d => rows.push(fromF(d)));
+        tok = j.nextPageToken || "";
+      } while (tok);
+      return rows;
+    }
+    async function commit(writes) {
+      for (let i = 0; i < writes.length; i += 400) {
+        const res = await fetch(`${BASE(pid())}:commit`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ writes: writes.slice(i, i + 400) }) });
+        if (!res.ok) throw new Error(`HTTP ${res.status} saat commit`);
+      }
+    }
+
+    async function refreshCounters() {
+      try {
+        const [r, o, on] = await Promise.all([listAll("_feature_registry"), listAll("feature_offline_customer_stats"), listAll("feature_online_customer_latest")]);
+        $("stReg").textContent = `${r.length} feature view`;
+        $("stOff").textContent = `${o.length} snapshots`;
+        $("stOn").textContent = `${on.length} entitas`;
+        updateCustomerChoices(on, [], ORDERS);
+        log(`Status disegarkan: Registry=${r.length}, Offline=${o.length}, Online=${on.length}.`);
+      } catch (e) { log("ERROR: " + e.message); }
+    }
+
+    async function seedMultiMonthOrders() {
+      try {
+        const P = pid();
+        const samples = [
+          { id_pesanan_nk: "ORD-FS-01", id_pelanggan_nk: "CUST-FS-01", tanggal_penjualan: "2026-08-08", total_harga_bruto: 5000000, diskon: 500000, total_penjualan_neto: 4500000 },
+          { id_pesanan_nk: "ORD-FS-02", id_pelanggan_nk: "CUST-FS-01", tanggal_penjualan: "2026-08-22", total_harga_bruto: 3000000, diskon: 150000, total_penjualan_neto: 2850000 },
+          { id_pesanan_nk: "ORD-FS-03", id_pelanggan_nk: "CUST-FS-01", tanggal_penjualan: "2026-09-12", total_harga_bruto: 1200000, diskon: 240000, total_penjualan_neto: 960000 },
+          { id_pesanan_nk: "ORD-FS-04", id_pelanggan_nk: "CUST-FS-02", tanggal_penjualan: "2026-08-15", total_harga_bruto: 2000000, diskon: 100000, total_penjualan_neto: 1900000 },
+          { id_pesanan_nk: "ORD-FS-05", id_pelanggan_nk: "CUST-FS-02", tanggal_penjualan: "2026-09-20", total_harga_bruto: 4200000, diskon: 210000, total_penjualan_neto: 3990000 },
+          { id_pesanan_nk: "ORD-FS-06", id_pelanggan_nk: "CUST-FS-02", tanggal_penjualan: "2026-10-18", total_harga_bruto: 6000000, diskon: 300000, total_penjualan_neto: 5700000 },
+          { id_pesanan_nk: "ORD-FS-07", id_pelanggan_nk: "CUST-FS-03", tanggal_penjualan: "2026-08-10", total_harga_bruto: 800000, diskon: 160000, total_penjualan_neto: 640000 }
+        ];
+        await commit(samples.map(s => upd(P, "feature_source_orders", s.id_pesanan_nk, s)));
+        log(`SEED OK: ${samples.length} transaksi historis Agustus–Oktober disimpan ke koleksi feature_source_orders.`);
+        await loadSourceOrders();
+      } catch (e) { log("ERROR Seed: " + e.message); }
+    }
+
+    async function loadSourceOrders() {
+      try {
+        const [fct, dw, dpl, ext] = await Promise.all([
+          listAll("dbt_fct_penjualan"), listAll("dbt_dim_waktu"), listAll("dbt_dim_pelanggan"), listAll("feature_source_orders")
+        ]);
+        const W = Object.fromEntries(dw.map(x => [String(x.sk_waktu), x]));
+        const PL = Object.fromEntries(dpl.map(x => [String(x.sk_pelanggan), x]));
+        const fromDwh = fct.map(f => ({
+          id_pesanan_nk: f.id_pesanan_nk,
+          id_pelanggan_nk: (PL[String(f.sk_pelanggan)] || {}).id_pelanggan_nk || "CUST-UNK",
+          tanggal_penjualan: String((W[String(f.sk_waktu)] || {}).tanggal_penjualan || "").slice(0, 10),
+          total_harga_bruto: Number(f.total_harga_bruto) || 0,
+          diskon: Number(f.diskon) || 0,
+          total_penjualan_neto: Number(f.total_penjualan_neto) || 0
+        })).filter(x => x.tanggal_penjualan);
+        const merged = new Map();
+        [...fromDwh, ...ext].forEach(o => merged.set(o.id_pesanan_nk, o));
+        ORDERS = [...merged.values()];
+        const cids = [...new Set(ORDERS.map(o => o.id_pelanggan_nk))];
+        updateCustomerChoices([], dpl, ORDERS);
+        log(`SUMBER DATA SIAP: ${ORDERS.length} transaksi tergabung (${fromDwh.length} dari dbt_fct_penjualan + ${ext.length} multi-bulan) mencakup ${cids.length} entitas pelanggan.`);
+        await refreshCounters();
+      } catch (e) { log("ERROR Muat Sumber: " + e.message); }
+    }
+
+    // SATU FUNGSI KOMPUTASI TUNGGAL (Mencegah Train-Serve Skew)
+    function computeCustomerFeaturesAsOf(allOrders, cid, asOfDateStr) {
+      const asOfMs = Date.parse(asOfDateStr), DAY = 86400000;
+      const past = allOrders.filter(o => o.id_pelanggan_nk === cid && Date.parse(o.tanggal_penjualan) <= asOfMs);
+      const d30 = past.filter(o => (asOfMs - Date.parse(o.tanggal_penjualan)) <= 30 * DAY);
+      const d90 = past.filter(o => (asOfMs - Date.parse(o.tanggal_penjualan)) <= 90 * DAY);
+      const lastTx = past.reduce((mx, o) => Math.max(mx, Date.parse(o.tanggal_penjualan)), 0);
+      const bruto90 = d90.reduce((a, o) => a + (Number(o.total_harga_bruto) || 0), 0);
+      const disc90 = d90.reduce((a, o) => a + (Number(o.diskon) || 0), 0);
+      return {
+        id_pelanggan_nk: cid, feature_timestamp: asOfDateStr,
+        total_belanja_30d: d30.reduce((a, o) => a + (Number(o.total_penjualan_neto) || 0), 0),
+        frekuensi_transaksi_90d: d90.length,
+        rasio_diskon_90d: bruto90 ? Number(((disc90 / bruto90) * 100).toFixed(2)) : 0,
+        hari_sejak_transaksi_terakhir: lastTx ? Math.floor((asOfMs - lastTx) / DAY) : 999
+      };
+    }
+
+    async function materializeDates(dateList) {
+      try {
+        if (!ORDERS.length) await loadSourceOrders();
+        if (!ORDERS.length) throw new Error("Data transaksi kosong! Klik Suntik Sampel terlebih dahulu.");
+        const P = pid(), ttl = parseInt($("ttlDays").value, 10) || 90;
+        const cids = [...new Set(ORDERS.map(o => o.id_pelanggan_nk))].sort();
+        const sortedDates = [...dateList].sort(), latestDate = sortedDates[sortedDates.length - 1];
+        const writes = [], now = new Date().toISOString();
+        for (const d of sortedDates) {
+          for (const cid of cids) {
+            const vec = computeCustomerFeaturesAsOf(ORDERS, cid, d);
+            writes.push(upd(P, "feature_offline_customer_stats", `${cid}_${d}`, vec));
+            if (d === latestDate) writes.push(upd(P, "feature_online_customer_latest", cid, { ...vec, materialized_at: now }));
+          }
+        }
+        writes.push(upd(P, "_feature_registry", "customer_rfm_features", {
+          feature_view: "customer_rfm_features", entity_key: "id_pelanggan_nk", ttl_days: ttl,
+          source_collections: "dbt_fct_penjualan + feature_source_orders",
+          features_list: "total_belanja_30d, frekuensi_transaksi_90d, rasio_diskon_90d, hari_sejak_transaksi_terakhir",
+          last_materialized_date: latestDate, updated_at: now
+        }));
+        await commit(writes);
+        const offWritten = cids.length * sortedDates.length;
+        const singleWarn = sortedDates.length === 1 && sortedDates[0] < "2026-10-31"
+          ? `<li><b>Catatan Eksperimen 1 Tanggal:</b> Karena Anda mematerialisasi tanggal <code>${esc(latestDate)}</code> saja, <i>Online Store</i> kini menunjuk <code>${esc(latestDate)}</code>. Jika di Panel 2 muncul status <i>ONLINE TERTINGGAL</i> atau ingin kembali menguji skenario <i>Naive Bocor</i> penuh, klik kembali <b>🚀 Materialisasi 3 Snapshot Sekaligus</b>.</li>`
+          : "";
+        $("matOut").innerHTML = `<div class="explain-box" style="border-left-color:#805ad5">
+      <b>Materialisasi Dual-Storage Berhasil (${esc(sortedDates.join(", "))}):</b>
+      <ul>
+        <li><b>Offline Store (<code>feature_offline_customer_stats</code>):</b> Menulis <b>${offWritten} snapshot historis</b> (${cids.length} pelanggan &times; ${sortedDates.length} tanggal) sebagai bahan <i>AS-OF Join</i> bebas leakage di Panel 2.</li>
+        <li><b>Online Store (<code>feature_online_customer_latest</code>):</b> Memperbarui <b>${cids.length} dokumen terbaru</b> dengan kondisi tanggal <code>${esc(latestDate)}</code> agar siap dibaca secara <code>O(1)</code> di Panel 3.</li>
+        <li><b>Feature Registry (<code>_feature_registry</code>):</b> Mencatat definisi 4 fitur RFM dan batas <code>ttl_days = ${ttl}</code> hari pada dokumen <code>customer_rfm_features</code>.</li>
+        ${singleWarn}
+        <li><b>Langkah Selanjutnya:</b> Lanjutkan ke <b>Panel 2</b> untuk membandingkan <i>Naive Join vs. AS-OF Join</i>, lalu ke <b>Panel 3</b> untuk mencoba lookup <i>real-time</i> 1 read.</li>
+      </ul>
+    </div>`;
+        log(`MATERIALISASI OK (${sortedDates.join(", ")}): ${offWritten} snapshot ke Offline Store, ${cids.length} entitas terbaru (${latestDate}) ke Online Store & Registry.`);
+        await refreshCounters();
+      } catch (e) { log("ERROR Materialisasi: " + e.message); }
+    }
+
+    const materializeSingleDate = () => materializeDates([$("snapDate").value]);
+    const materializeThreeSnapshots = () => materializeDates(["2026-08-31", "2026-09-30", "2026-10-31"]);
+
+    function describeDiff(asof, naive) {
+      const diffs = [];
+      if ((asof.total_belanja_30d || 0) !== (naive.total_belanja_30d || 0))
+        diffs.push(`Belanja30d Rp${(asof.total_belanja_30d || 0).toLocaleString("id-ID")} → Rp${(naive.total_belanja_30d || 0).toLocaleString("id-ID")}`);
+      if ((asof.frekuensi_transaksi_90d || 0) !== (naive.frekuensi_transaksi_90d || 0))
+        diffs.push(`Freq90d ${asof.frekuensi_transaksi_90d ?? 0} → ${naive.frekuensi_transaksi_90d ?? 0}`);
+      if ((asof.rasio_diskon_90d || 0) !== (naive.rasio_diskon_90d || 0))
+        diffs.push(`Diskon ${asof.rasio_diskon_90d ?? 0}% → ${naive.rasio_diskon_90d ?? 0}%`);
+      return diffs.length ? `sehingga data terdistorsi (${diffs.join("; ")})` : "meski angka ringkasan kebetulan sama, sumber waktunya tetap dari masa depan";
+    }
+
+    async function runComparisonJoin() {
+      try {
+        const obsList = JSON.parse($("obsIn").value), ttl = parseInt($("ttlDays").value, 10) || 90;
+        const [offRows, onRows] = await Promise.all([listAll("feature_offline_customer_stats"), listAll("feature_online_customer_latest")]);
+        if (!offRows.length) throw new Error("Offline Store masih kosong! Jalankan Materialisasi 3 Snapshot terlebih dahulu.");
+        const onMap = Object.fromEntries(onRows.map(r => [r.id_pelanggan_nk, r]));
+        const DAY = 86400000, TTL_MS = ttl * DAY;
+        LAST_ASOF_ROWS = [];
+        let cntLeak = 0, cntOk = 0, cntExp = 0, cntPre = 0, cntCold = 0;
+        let rowsHtml = "";
+
+        obsList.forEach(obs => {
+          const evMs = Date.parse(obs.event_timestamp);
+          const naive = onMap[obs.id_pelanggan_nk] || {};
+          const entSnaps = offRows.filter(f => f.id_pelanggan_nk === obs.id_pelanggan_nk)
+            .sort((a, b) => Date.parse(b.feature_timestamp) - Date.parse(a.feature_timestamp));
+          const pastSnaps = entSnaps.filter(f => Date.parse(f.feature_timestamp) <= evMs);
+          const cands = pastSnaps.filter(f => (evMs - Date.parse(f.feature_timestamp)) <= TTL_MS);
+          const asof = cands[0] || null;
+          const isLeak = Boolean(naive.feature_timestamp && Date.parse(naive.feature_timestamp) > evMs);
+          const isCold = entSnaps.length === 0;
+          const isPreSnap = !isCold && pastSnaps.length === 0;
+          const isExpired = !isCold && !isPreSnap && !asof;
+
+          let statusCls = "ok", statusTxt = "✅ KONSISTEN & VALID", noteTxt = "";
+          if (isCold) {
+            cntCold++; statusCls = "exp";
+            statusTxt = "❓ COLD-START (Belum Ada Snapshot)";
+            noteTxt = `Kenapa ditolak: Pelanggan ${obs.id_pelanggan_nk} adalah pelanggan baru yang belum punya transaksi/snapshot di database, sehingga bernilai NULL.`;
+          } else if (isPreSnap) {
+            cntPre++; if (isLeak) cntLeak++;
+            statusCls = isLeak ? "leak" : "exp";
+            const firstTs = entSnaps[entSnaps.length - 1].feature_timestamp;
+            if (isLeak) {
+              const leakDays = Math.floor((Date.parse(naive.feature_timestamp) - evMs) / DAY);
+              statusTxt = `🚫 BELUM ADA SNAPSHOT + ⚠️ NAIVE BOCOR (${naive.feature_timestamp} > ${obs.event_timestamp})`;
+              noteTxt = `Kenapa ditolak & Naive bocor: Kejadian (${obs.event_timestamp}) terjadi sebelum snapshot pertama (${firstTs}). Cara Naive curang karena membocorkan data masa depan ${naive.feature_timestamp} (+${leakDays} hari sesudah kejadian), sedangkan AS-OF menolak (NULL).`;
+            } else {
+              statusTxt = `🚫 BELUM ADA SNAPSHOT (< ${firstTs})`;
+              noteTxt = `Kenapa ditolak: Kejadian (${obs.event_timestamp}) berlangsung sebelum snapshot pertama (${firstTs}), sehingga belum ada data historis yang valid.`;
+            }
+          } else if (isExpired) {
+            cntExp++; statusCls = "exp";
+            const ageDays = Math.floor((evMs - Date.parse(pastSnaps[0].feature_timestamp)) / DAY);
+            statusTxt = `⏳ EXPIRED (> TTL ${ttl} hari, umur ${ageDays} hari)`;
+            noteTxt = `Kenapa ditolak: Snapshot terakhir (${pastSnaps[0].feature_timestamp}) sudah berumur ${ageDays} hari saat kejadian (${obs.event_timestamp}), melewati batas TTL ${ttl} hari sehingga dianggap data basi.`;
+          } else if (isLeak) {
+            cntLeak++; statusCls = "leak";
+            const ageDays = Math.floor((evMs - Date.parse(asof.feature_timestamp)) / DAY);
+            const leakDays = Math.floor((Date.parse(naive.feature_timestamp) - evMs) / DAY);
+            statusTxt = `⚠️ NAIVE BOCOR (${naive.feature_timestamp} > ${obs.event_timestamp}) | AS-OF VALID`;
+            noteTxt = `Kenapa Naive bocor: Online Store memakai snapshot ${naive.feature_timestamp} (+${leakDays} hari DI MASA DEPAN sesudah ${obs.event_timestamp}), ${describeDiff(asof, naive)}. Kenapa AS-OF valid: mundur ke snapshot ${asof.feature_timestamp} (${ageDays} hari sebelum kejadian).`;
+          } else if (naive.feature_timestamp && Date.parse(naive.feature_timestamp) < Date.parse(asof.feature_timestamp)) {
+            statusCls = "exp";
+            const ageDays = Math.floor((evMs - Date.parse(asof.feature_timestamp)) / DAY);
+            statusTxt = `⚠️ ONLINE TERTINGGAL (${naive.feature_timestamp} < ${asof.feature_timestamp}) | AS-OF TERBARU`;
+            noteTxt = `Kenapa tidak sinkron: Online Store masih tertahan di ${naive.feature_timestamp}, sedangkan Offline Store sudah punya snapshot ${asof.feature_timestamp} (${ageDays} hari sebelum kejadian).`;
+          } else {
+            cntOk++;
+            const ageDays = Math.floor((evMs - Date.parse(asof.feature_timestamp)) / DAY);
+            const batasTxt = ageDays === ttl ? `tepat di batas akhir TTL (${ageDays}/${ttl} hari)` : `masih dalam batas TTL (${ageDays} <= ${ttl} hari)`;
+            noteTxt = `Kenapa Konsisten & Valid: Snapshot ${asof.feature_timestamp} terjadi ${ageDays} hari SEBELUM/PADA kejadian (${obs.event_timestamp}) dan ${batasTxt}. Cara Naive dan AS-OF memakai snapshot yang sama, sehingga aman dari data masa depan.`;
+          }
+
+          const naiveTxt = naive.feature_timestamp ? `[${naive.feature_timestamp}] Belanja30d: Rp${(naive.total_belanja_30d || 0).toLocaleString("id-ID")} | Freq90d: ${naive.frekuensi_transaksi_90d} | Diskon: ${naive.rasio_diskon_90d}%` : "- (Tidak ada di Online Store)";
+          const asofTxt = asof ? `[${asof.feature_timestamp}] Belanja30d: Rp${(asof.total_belanja_30d || 0).toLocaleString("id-ID")} | Freq90d: ${asof.frekuensi_transaksi_90d} | Diskon: ${asof.rasio_diskon_90d}% | Recency: ${asof.hari_sejak_transaksi_terakhir} hari` : isCold ? "NULL (Pelanggan baru)" : isPreSnap ? "NULL (Belum ada snapshot)" : `NULL (Ditolak oleh TTL ${ttl} hari)`;
+          const lblTxt = obs.is_churn === 1 ? "1 (Churn)" : "0 (Aktif)";
+          rowsHtml += `<tr><td>${esc(obs.obs_id)}</td><td><b>${esc(obs.id_pelanggan_nk)}</b></td><td>${esc(obs.event_timestamp)}</td><td>${lblTxt}</td><td class="${isLeak ? "leak" : ""}">${esc(naiveTxt)}</td><td class="${asof ? "ok" : "exp"}">${esc(asofTxt)}</td><td class="${statusCls}">${statusTxt}<br><small style="font-weight:normal;color:#2d3748;display:block;margin-top:4px;line-height:1.35">${esc(noteTxt)}</small></td></tr>`;
+          if (asof) LAST_ASOF_ROWS.push({ ...obs, matched_feature_ts: asof.feature_timestamp, total_belanja_30d: asof.total_belanja_30d, frekuensi_transaksi_90d: asof.frekuensi_transaksi_90d, rasio_diskon_90d: asof.rasio_diskon_90d, hari_sejak_transaksi_terakhir: asof.hari_sejak_transaksi_terakhir });
+        });
+
+        const summary = `<div class="sum-grid">
+      <span class="pill">Total Observasi: ${obsList.length}</span>
+      <span class="pill ok">AS-OF Valid (Siap CSV): ${LAST_ASOF_ROWS.length}</span>
+      <span class="pill ok">Konsisten &amp; Valid: ${cntOk}</span>
+      <span class="pill leak">Naive Bocor Terdeteksi: ${cntLeak}</span>
+      <span class="pill exp">Ditolak TTL / Pre-Snapshot / Cold-Start: ${cntExp + cntPre + cntCold} (${cntExp} Expired, ${cntPre} Pre-Snapshot, ${cntCold} Cold-Start)</span>
+    </div>`;
+        $("joinOut").innerHTML = `${summary}<table><tr><th>Obs</th><th>Pelanggan</th><th>Tanggal Kejadian</th><th>Label</th><th>NAIVE JOIN (Cara Salah: Ambil Online Latest)</th><th>AS-OF JOIN (Cara Benar: Point-in-Time + TTL ${ttl} hari)</th><th>Status Audit &amp; Alasan (Kenapa Valid / Bocor)</th></tr>${rowsHtml}</table>`;
+        log(`PERBANDINGAN SELESAI: ${obsList.length} observasi (${LAST_ASOF_ROWS.length} valid CSV, ${cntLeak} Naive bocor, ${cntExp} expired, ${cntPre} pre-snapshot, ${cntCold} cold-start).`);
+      } catch (e) { log("ERROR Join: " + e.message); }
+    }
+
+    function downloadTrainingCsv() {
+      if (!LAST_ASOF_ROWS.length) { log("Jalankan Perbandingan AS-OF Join terlebih dahulu!"); return; }
+      const cols = Object.keys(LAST_ASOF_ROWS[0]);
+      const csv = [cols.join(","), ...LAST_ASOF_ROWS.map(r => cols.map(c => JSON.stringify(r[c] ?? "")).join(","))].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "training_dataset_asof.csv"; a.click();
+      log(`EKSPOR CSV OK: training_dataset_asof.csv (${LAST_ASOF_ROWS.length} baris bebas Data Leakage) berhasil diunduh.`);
+    }
+
+    async function lookupOnlineFeature() {
+      try {
+        const cid = $("onlineCid").value.trim();
+        if (!cid) { $("onlineOut").innerHTML = `<b style="color:#c53030">Masukkan atau pilih ID Pelanggan terlebih dahulu.</b>`; return; }
+        $("cidDrop").hidden = true;
+        const path = `${BASE(pid())}/feature_online_customer_latest/${docId(cid)}`;
+        const t0 = performance.now();
+        const res = await fetch(path);
+        const lat = (performance.now() - t0).toFixed(1);
+        $("latBox").textContent = `Latency: ${lat} ms | Reads: 1 (O(1) Point Lookup)`;
+        if (res.status === 404) {
+          $("onlineOut").innerHTML = `<div class="explain-box" style="border-left-color:#e53e3e;background:#fff5f5">
+        <b style="color:#c53030">Entitas <code>${esc(cid)}</code> tidak ditemukan di Online Store (HTTP 404).</b>
+        <ul>
+          <li><b>Proses yang terjadi:</b> Browser mengirim 1 permintaan langsung ke dokumen <code>feature_online_customer_latest/${esc(docId(cid))}</code> dalam <b>${lat} ms</b>, namun dokumen tersebut belum ada.</li>
+          <li><b>Kenapa bisa terjadi:</b> Pelanggan ini adalah entitas baru (<i>Cold-Start</i>), Project ID belum sesuai, atau Anda belum menekan tombol <b>Materialisasi 3 Snapshot</b> pada Panel 1.</li>
+        </ul>
+      </div>`;
+          return;
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status} saat membaca Online Store`);
+        const d = fromF(await res.json());
+        const cols = Object.keys(d);
+        const b30 = Number(d.total_belanja_30d) || 0, f90 = Number(d.frekuensi_transaksi_90d) || 0;
+        const disc = Number(d.rasio_diskon_90d) || 0, rec = Number(d.hari_sejak_transaksi_terakhir);
+        const recTxt = rec === 999 ? "<b>999 hari</b> (belum pernah bertransaksi sampai tanggal snapshot ini)" : `<b>${rec} hari</b> sejak transaksi terakhir hingga snapshot <code>${esc(d.feature_timestamp)}</code>`;
+        const mlInsight = b30 > 0
+          ? "Pelanggan <b>masih aktif berbelanja</b> dalam 30 hari terakhir (indikasi risiko churn rendah)."
+          : f90 > 0
+            ? "Tidak ada belanja dalam 30 hari terakhir, namun masih tercatat transaksi dalam 90 hari terakhir (<b>mulai melambat / perlu dipantau</b>)."
+            : "Tidak ada transaksi dalam 90 hari terakhir (<b>pasif / berisiko churn tinggi</b>).";
+
+        $("onlineOut").innerHTML = `<table><tr>${cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr><tr>${cols.map(c => `<td>${esc(d[c])}</td>`).join("")}</tr></table>
+      <div class="explain-box">
+        <b>Penjelasan Proses &amp; Hasil Online Lookup untuk <code>${esc(cid)}</code>:</b>
+        <ul>
+          <li><b>Proses O(1) Point Lookup:</b> Sistem langsung membaca 1 alamat dokumen pasti (<code>feature_online_customer_latest/${esc(docId(cid))}</code>) tanpa memindai koleksi transaksi. Hasil diterima dalam <b>${lat} ms</b> dengan <b>tepat 1 Firestore read</b>.</li>
+          <li><b>Snapshot Aktif (<code>feature_timestamp</code>):</b> Nilai fitur ini dihitung per tanggal <code>${esc(d.feature_timestamp)}</code> dan dimaterialisasi ke Online Store pada <code>${esc(d.materialized_at || "-")}</code>.</li>
+          <li><b><code>total_belanja_30d</code> = Rp${b30.toLocaleString("id-ID")}:</b> Total nilai belanja bersih pelanggan dalam 30 hari terakhir sebelum <code>${esc(d.feature_timestamp)}</code>.</li>
+          <li><b><code>frekuensi_transaksi_90d</code> = ${f90}x &amp; <code>rasio_diskon_90d</code> = ${disc}%:</b> Pelanggan bertransaksi <b>${f90} kali</b> dalam 90 hari terakhir dengan rata-rata porsi diskon <b>${disc}%</b> dari harga bruto.</li>
+          <li><b><code>hari_sejak_transaksi_terakhir</code> (Recency):</b> ${recTxt}.</li>
+          <li><b>Kesimpulan untuk Model ML (Real-Time Inference):</b> ${mlInsight}</li>
+        </ul>
+      </div>`;
+        log(`ONLINE LOOKUP OK (${cid}): Respon ${lat} ms dengan tepat 1 Firestore document read.`);
+      } catch (e) { log("ERROR Online Lookup: " + e.message); }
+    }
+
+    async function inspectCol() {
+      try {
+        const c = $("colSel").value, rows = await listAll(c);
+        if (!rows.length) { $("inspOut").innerHTML = "<i>Koleksi kosong.</i>"; return; }
+        const cols = [...new Set(rows.flatMap(r => Object.keys(r)))];
+        $("inspOut").innerHTML = `<table><tr>${cols.map(k => `<th>${esc(k)}</th>`).join("")}</tr>${rows.map(r => `<tr>${cols.map(k => `<td>${esc(r[k])}</td>`).join("")}</tr>`).join("")}</table>`;
+      } catch (e) { log("ERROR Inspektor: " + e.message); }
+    }
+  </script>
+</body>
+
+</html>
