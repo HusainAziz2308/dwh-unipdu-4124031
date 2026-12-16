@@ -4,461 +4,464 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
-  <title>Firebase In-Warehouse ML Studio (4 Rumpun Algoritma) - S1 SI Unipdu</title>
+  <title>Firebase In-Warehouse ML Analytics Studio - S1 SI Unipdu</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f6fc;
+      --surface: #fff;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #e5eaf3;
+      --shadow: 0 12px 32px rgba(23, 32, 51, .07)
+    }
+
     * {
       box-sizing: border-box;
-      font-family: 'Segoe UI', Tahoma, sans-serif
+      font-family: Inter, "Segoe UI", Tahoma, sans-serif
+    }
+
+    html {
+      scroll-behavior: smooth
     }
 
     body {
       margin: 0;
-      padding: 20px;
-      background: #f0f4f8;
-      color: #2d3748
+      padding: 26px 18px 46px;
+      color: var(--ink);
+      background: radial-gradient(circle at 8% 2%, rgba(91, 120, 235, .10), transparent 27rem), radial-gradient(circle at 92% 8%, rgba(17, 185, 165, .08), transparent 24rem), var(--bg);
+      font-size: 14px;
+      line-height: 1.55
     }
 
     .c {
-      max-width: 1280px;
-      margin: 0 auto 18px;
-      background: #fff;
-      border: 1px solid #cbd5e0;
-      border-radius: 10px;
-      padding: 20px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, .04)
+      max-width: 1360px;
+      margin: 0 auto 19px;
+      padding: 25px;
+      background: var(--surface);
+      border: 1px solid rgba(226, 232, 242, .95);
+      border-radius: 19px;
+      box-shadow: var(--shadow)
+    }
+
+    .c:first-of-type {
+      position: relative;
+      overflow: hidden;
+      color: #eef3ff;
+      background: linear-gradient(125deg, #111c3b 0%, #172b55 54%, #243e79 100%);
+      border-color: rgba(255, 255, 255, .12);
+      box-shadow: 0 22px 55px rgba(20, 34, 73, .20)
+    }
+
+    .c:first-of-type:after {
+      content: "";
+      position: absolute;
+      width: 330px;
+      height: 330px;
+      right: -120px;
+      top: -180px;
+      border-radius: 50%;
+      background: rgba(117, 145, 255, .15);
+      pointer-events: none
+    }
+
+    .c:first-of-type>* {
+      position: relative;
+      z-index: 1
     }
 
     h1 {
-      margin: 0 0 4px;
-      color: #00a3c4;
-      font-size: 23px
+      margin: 0 0 8px;
+      color: #fff;
+      font-size: clamp(23px, 3vw, 32px);
+      font-weight: 800;
+      letter-spacing: -.04em;
+      line-height: 1.2
+    }
+
+    .c:first-of-type>div[style*="font-size:13px"] {
+      color: #cbd6f2 !important
     }
 
     h2 {
-      margin: 0 0 12px;
-      color: #2b6cb0;
-      font-size: 17px;
-      border-bottom: 2px solid #edf2f7;
-      padding-bottom: 6px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px
+      gap: 10px;
+      margin: 0 0 17px;
+      padding: 0 0 13px;
+      color: #1e3265;
+      border-bottom: 1px solid var(--line);
+      font-size: 18px;
+      font-weight: 750;
+      letter-spacing: -.025em;
+      line-height: 1.35
     }
 
-    .sub {
-      font-size: 13px;
-      color: #4a5568;
-      line-height: 1.45
+    h2:before {
+      content: "";
+      width: 5px;
+      height: 24px;
+      flex: 0 0 5px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #5274ec, #17b6a4)
+    }
+
+    h3 {
+      color: #263b70
+    }
+
+    p {
+      line-height: 1.65
+    }
+
+    code {
+      padding: 2px 6px;
+      color: #304ca9;
+      background: #eef2ff;
+      border: 1px solid #e0e7ff;
+      border-radius: 6px;
+      font: .9em Consolas, monospace
+    }
+
+    .c:first-of-type code {
+      color: #dce6ff;
+      background: rgba(255, 255, 255, .09);
+      border-color: rgba(255, 255, 255, .13)
     }
 
     .row {
       display: flex;
-      gap: 12px;
+      gap: 11px;
       flex-wrap: wrap;
       align-items: end
     }
 
+    .row>div {
+      min-width: 0
+    }
+
     .grid4 {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
-      margin-top: 12px
-    }
-
-    .grid2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-top: 12px
-    }
-
-    .algo-card {
-      border-radius: 8px;
-      padding: 12px 14px;
-      cursor: pointer;
-      border: 2px solid transparent;
-      transition: all .15s;
-      position: relative;
-      text-align: left
-    }
-
-    .algo-card:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, .08)
-    }
-
-    .algo-card.active {
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, .25)
-    }
-
-    .ac-log {
-      background: #ebf8ff;
-      border-left: 5px solid #2b6cb0
-    }
-
-    .ac-log.active {
-      border-color: #2b6cb0
-    }
-
-    .ac-lin {
-      background: #f0fff4;
-      border-left: 5px solid #2f855a
-    }
-
-    .ac-lin.active {
-      border-color: #2f855a
-    }
-
-    .ac-km {
-      background: #fffaf0;
-      border-left: 5px solid #dd6b20
-    }
-
-    .ac-km.active {
-      border-color: #dd6b20
-    }
-
-    .ac-ar {
-      background: #faf5ff;
-      border-left: 5px solid #805ad5
-    }
-
-    .ac-ar.active {
-      border-color: #805ad5
-    }
-
-    .algo-title {
-      font-weight: 800;
-      font-size: 14px;
-      margin-bottom: 4px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px
-    }
-
-    .ac-log .algo-title {
-      color: #1a365d
-    }
-
-    .ac-lin .algo-title {
-      color: #22543d
-    }
-
-    .ac-km .algo-title {
-      color: #9c4221
-    }
-
-    .ac-ar .algo-title {
-      color: #553c9a
-    }
-
-    .algo-desc {
-      font-size: 12px;
-      color: #4a5568;
-      line-height: 1.4
-    }
-
-    .badge {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 99px;
-      background: #edf2f7;
-      color: #4a5568;
-      white-space: nowrap
-    }
-
-    .badge.done {
-      background: #c6f6d5;
-      color: #22543d
-    }
-
-    .tab-pane {
-      display: none
-    }
-
-    .tab-pane.active {
-      display: block
+      margin-top: 13px
     }
 
     .kbox {
-      background: #f7fafc;
-      border: 1px solid #cbd5e0;
-      border-top: 4px solid #0284c7;
-      border-radius: 6px;
-      padding: 12px;
-      text-align: center
-    }
-
-    .kbox.g {
-      border-top-color: #38a169
-    }
-
-    .kbox.o {
-      border-top-color: #dd6b20
-    }
-
-    .kbox.p {
-      border-top-color: #805ad5
+      min-width: 0;
+      padding: 16px 14px;
+      text-align: left;
+      background: linear-gradient(145deg, #fbfcff, #f2f6ff);
+      border: 1px solid #e1e8f5;
+      border-top: 4px solid #5274df;
+      border-radius: 14px;
+      box-shadow: 0 5px 15px rgba(23, 32, 51, .035)
     }
 
     .knum {
-      font-size: 22px;
-      font-weight: 800;
-      color: #0f172a;
-      margin: 4px 0
-    }
-
-    .ksub {
-      font-size: 11px;
-      color: #718096
+      margin: 5px 0;
+      color: #172b59;
+      font-size: 27px;
+      font-weight: 850;
+      letter-spacing: -.045em
     }
 
     label {
       display: block;
-      font-weight: bold;
+      margin: 0 0 6px;
+      color: #344466;
       font-size: 12px;
-      margin-bottom: 3px;
-      color: #1a365d
+      font-weight: 750;
+      letter-spacing: .015em
     }
 
     input[type=text],
     select {
-      padding: 8px;
-      border: 1px solid #cbd5e0;
-      border-radius: 6px;
-      font-size: 13px;
-      width: 100%
+      width: 100%;
+      min-height: 40px;
+      padding: 9px 12px;
+      color: #1f2a44;
+      background: #fbfcff;
+      border: 1px solid #d8e0ee;
+      border-radius: 10px;
+      outline: none;
+      font: 13px Consolas, monospace;
+      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease
+    }
+
+    input:hover,
+    select:hover {
+      border-color: #aebde0
+    }
+
+    input:focus,
+    select:focus {
+      background: #fff;
+      border-color: #6682e8;
+      box-shadow: 0 0 0 4px rgba(80, 112, 220, .12)
+    }
+
+    input[type=range] {
+      accent-color: #3157d5
     }
 
     button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
       cursor: pointer;
-      border: 0;
-      border-radius: 6px;
-      padding: 9px 14px;
-      font-weight: bold;
-      font-size: 13px;
+      min-height: 40px;
+      padding: 10px 15px;
       color: #fff;
-      transition: opacity .15s
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .005em;
+      box-shadow: 0 4px 10px rgba(23, 32, 51, .09);
+      transition: transform .16s ease, filter .16s ease, box-shadow .16s ease
     }
 
     button:hover {
-      opacity: .92
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+      box-shadow: 0 7px 16px rgba(23, 32, 51, .14)
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 5px rgba(23, 32, 51, .1)
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(80, 112, 220, .35);
+      outline-offset: 3px
     }
 
     .b1 {
-      background: #0284c7
+      background: linear-gradient(135deg, #3971e8, #3157d5)
     }
 
     .b2 {
-      background: #38a169
+      background: linear-gradient(135deg, #13a878, #07865f)
     }
 
     .b3 {
-      background: #805ad5
+      background: linear-gradient(135deg, #8961e9, #7043cb)
     }
 
     .b4 {
-      background: #dd6b20
+      background: linear-gradient(135deg, #f19a43, #dd6b20)
     }
 
     .b5 {
-      background: #e53e3e
+      background: linear-gradient(135deg, #ed626b, #cf3d4e)
     }
 
     .b6 {
-      background: #718096
+      background: linear-gradient(135deg, #64748b, #475569)
     }
 
     table {
       width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-      margin-top: 8px
-    }
-
-    th {
-      background: #2b6cb0;
-      color: #fff;
-      padding: 6px 7px;
-      text-align: left;
-      position: sticky;
-      top: 0
-    }
-
-    td {
-      padding: 5px 7px;
-      border: 1px solid #cbd5e0
-    }
-
-    .num {
-      text-align: right;
-      font-family: Consolas, monospace
-    }
-
-    .hi {
-      background: #fff5f5;
-      color: #9b2c2c;
-      font-weight: bold
-    }
-
-    .med {
-      background: #fffaf0;
-      color: #c05621;
-      font-weight: bold
-    }
-
-    .lo {
-      background: #f0fff4;
-      color: #22543d;
-      font-weight: bold
-    }
-
-    .info-strip {
       margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 6px;
-      background: #ebf8ff;
-      border: 1px solid #bee3f8;
-      font-size: 12.5px;
-      color: #1a365d;
-      line-height: 1.5
-    }
-
-    .story-box {
-      margin-top: 10px;
-      padding: 12px 14px;
-      border-radius: 8px;
-      background: #ebf8ff;
-      border: 1px solid #90cdf4;
-      border-left: 5px solid #0284c7;
-      font-size: 13px;
-      line-height: 1.55
-    }
-
-    .flow-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 8px;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
+      border: 1px solid #e2e8f2;
+      border-radius: 12px;
+      background: #fff;
       font-size: 12px
     }
 
-    .flow-step {
-      background: #fff;
-      border: 1px solid #90cdf4;
-      border-radius: 20px;
-      padding: 4px 10px;
-      font-weight: 600;
-      color: #1a365d;
-      transition: all .15s
+    th {
+      padding: 11px 12px;
+      color: #fff;
+      background: #263f83;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .025em;
+      white-space: nowrap
     }
 
-    .flow-step.done {
-      background: #c6f6d5;
-      border-color: #38a169;
-      color: #22543d
+    td {
+      padding: 9px 11px;
+      color: #39465e;
+      border-bottom: 1px solid #edf1f6;
+      border-right: 1px solid #edf1f6;
+      vertical-align: top
     }
 
-    details.glossary {
-      margin-top: 10px;
-      background: #f7fafc;
-      border: 1px solid #cbd5e0;
-      border-radius: 8px;
-      padding: 9px 13px;
-      font-size: 12.5px;
-      line-height: 1.55
+    tr:last-child td {
+      border-bottom: 0
     }
 
-    details.glossary summary {
-      cursor: pointer;
-      font-weight: bold;
-      color: #2b6cb0
+    td:last-child,
+    th:last-child {
+      border-right: 0
     }
 
-    details.glossary ol,
-    details.glossary ul {
-      margin: 5px 0 8px;
-      padding-left: 20px
+    table tr:nth-child(even) {
+      background: #fafbfe
     }
 
-    details.glossary li {
-      margin-bottom: 4px
+    .hi {
+      background: #fff0f1 !important;
+      color: #a52e3b !important;
+      font-weight: 750
     }
 
-    .step-box {
-      margin-bottom: 12px;
-      padding: 10px 13px;
-      border-radius: 6px;
-      background: #f7fafc;
-      border: 1px solid #cbd5e0;
-      border-left: 4px solid #2b6cb0;
-      font-size: 12.5px;
-      line-height: 1.5
+    .med {
+      background: #fff7e9 !important;
+      color: #965b17 !important;
+      font-weight: 750
     }
 
-    .step-box.g {
-      border-left-color: #2f855a
-    }
-
-    .step-box.o {
-      border-left-color: #dd6b20
-    }
-
-    .step-box.p {
-      border-left-color: #805ad5
-    }
-
-    .step-box ol {
-      margin: 4px 0 0;
-      padding-left: 20px
-    }
-
-    .step-box li {
-      margin-bottom: 2px
-    }
-
-    .chart-wrap {
-      height: 300px;
-      position: relative;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 8px;
-      background: #fff
+    .lo {
+      background: #edfaf2 !important;
+      color: #17603d !important;
+      font-weight: 750
     }
 
     pre.sql {
-      background: #1a202c;
-      color: #90cdf4;
-      padding: 12px;
-      border-radius: 6px;
-      font: 12px Consolas, monospace;
+      margin: 9px 0 0;
+      padding: 16px;
       overflow-x: auto;
-      margin: 8px 0 0;
-      line-height: 1.45
+      color: #a9c9ff;
+      background: #101a2d;
+      border: 1px solid #253653;
+      border-radius: 13px;
+      box-shadow: inset 0 2px 7px rgba(0, 0, 0, .18);
+      font: 12px/1.7 Consolas, monospace
     }
 
     #log {
-      background: #1a202c;
-      color: #68d391;
-      padding: 10px;
-      border-radius: 6px;
-      font: 12px Consolas, monospace;
-      height: 140px;
+      height: 145px;
       overflow: auto;
+      padding: 15px 16px;
+      color: #8cf0bd;
+      background: #101a2d;
+      border: 1px solid #253653;
+      border-radius: 13px;
+      box-shadow: inset 0 2px 7px rgba(0, 0, 0, .18);
+      font: 12px/1.7 Consolas, monospace;
       white-space: pre-wrap
     }
 
-    @media(max-width:900px) {
+    #clusterProf,
+    #cmAndWeights,
+    #predTbl,
+    #inspOut {
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: auto
+    }
 
-      .grid4,
-      .grid2,
-      .split {
+    #clusterProf table,
+    #cmAndWeights table,
+    #predTbl table,
+    #inspOut table {
+      min-width: 520px
+    }
+
+    #sseBadge {
+      border: 1px solid #dce3ef !important;
+      border-radius: 10px !important;
+      color: #2b438b !important;
+      background: #f0f4ff !important
+    }
+
+    @media(max-width:900px) {
+      body {
+        padding: 17px 13px 34px
+      }
+
+      .c {
+        padding: 21px;
+        border-radius: 16px
+      }
+
+      .grid4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+      }
+
+      .row>div {
+        flex: 1 1 210px !important
+      }
+
+      .c [style*="grid-template-columns:1.3fr 1fr"],
+      .c [style*="grid-template-columns:1fr 1.5fr"] {
         grid-template-columns: 1fr !important
+      }
+    }
+
+    @media(max-width:600px) {
+      body {
+        padding: 10px 9px 25px
+      }
+
+      .c {
+        padding: 16px;
+        margin-bottom: 13px;
+        border-radius: 14px
+      }
+
+      h1 {
+        font-size: 22px
+      }
+
+      h2 {
+        font-size: 16px;
+        align-items: flex-start
+      }
+
+      .row {
+        gap: 9px
+      }
+
+      .row>div {
+        flex: 1 1 100% !important;
+        width: 100% !important
+      }
+
+      button {
+        width: 100%;
+        min-height: 42px
+      }
+
+      .grid4 {
+        gap: 8px
+      }
+
+      .kbox {
+        padding: 13px 11px
+      }
+
+      .knum {
+        font-size: 23px
+      }
+
+      #sseBadge {
+        width: 100%;
+        text-align: center
+      }
+
+      #log {
+        height: 155px;
+        font-size: 11px
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+
+      *,
+      *:before,
+      *:after {
+        scroll-behavior: auto !important;
+        transition: none !important
       }
     }
   </style>
@@ -467,440 +470,93 @@
 <body>
 
   <div class="c">
-    <h1>FIREBASE IN-WAREHOUSE ML STUDIO &mdash; 4 RUMPUN ALGORITMA (Minggu 12)</h1>
-    <div class="sub">Data Warehouse &bull; S1 Sistem Informasi FST Unipdu &bull; <b>Logistic Regression</b>, <b>Linear
-        Regression</b>, <b>K-Means</b>, &amp; <b>ARIMA-Plus</b> &bull; Model Registry (<code>_ml_models_registry</code>)
-      &amp; Batch Inference ke Cloud Firestore</div>
-
-    <div class="story-box">
-      <b>💡 Inti &amp; Alur Praktikum In-Warehouse ML:</b> Alih-alih mengekspor data keluar ke laptop untuk melatih AI,
-      kita melatih <b>4 rumpun algoritma ML langsung di atas Feature Store Data Warehouse</b>, menyimpan artefak &amp;
-      metriknya ke <code>_ml_models_registry</code>, lalu menulis hasil prediksi (<i>Batch Inference</i>) kembali ke
-      Cloud Firestore agar siap dikonsumsi dashboard BI &amp; aplikasi operasional.
-      <div class="flow-pills">
-        <span class="flow-step" id="fp-data">1️⃣ Suntik / Muat Dataset</span>
-        <span class="flow-step" id="fp-log" style="cursor:pointer" onclick="switchTab('log')">2️⃣ Logistic Regression
-          (Churn)</span>
-        <span class="flow-step" id="fp-lin" style="cursor:pointer" onclick="switchTab('lin')">3️⃣ Linear Regression (CLV
-          &amp; Kirim)</span>
-        <span class="flow-step" id="fp-km" style="cursor:pointer" onclick="switchTab('km')">4️⃣ K-Means (Segmen
-          RFM)</span>
-        <span class="flow-step" id="fp-ar" style="cursor:pointer" onclick="switchTab('ar')">5️⃣ ARIMA-Plus (Forecast
-          30h)</span>
-        <span class="flow-step" id="fp-insp">6️⃣ Inspeksi Firestore &amp; SQL</span>
-      </div>
-    </div>
-
-    <details class="glossary">
-      <summary>📋 Prosedur Lengkap Langkah-Langkah Praktikum &amp; Kamus Metrik Evaluasi (Klik untuk buka/tutup)
-      </summary>
-      <div style="margin-top:8px">
-        <b>A. Tahap Persiapan (Wajib dilakukan di awal):</b>
-        <ol>
-          <li><b>Isi Project ID Firebase:</b> Ganti kolom <i>Project ID Firebase Anda</i> dengan ID proyek Firestore
-            Anda (contoh: <code>mk-dw-20261</code> atau <code>dwh-unipdu-[NIM]</code>). Pastikan aturan (<i>Rules</i>)
-            Firestore proyek Anda mengizinkan baca/tulis (<i>Test Mode</i>).</li>
-          <li><b>Suntik Dataset Sampel:</b> Klik tombol oranye <b>🧪 1. Suntik Dataset Lengkap</b>. Sistem akan otomatis
-            membuat <b>20 profil pelanggan</b> di <code>feature_offline_customer_stats</code> &amp;
-            <code>feature_online_customer_latest</code> serta <b>60 hari data penjualan harian</b> di
-            <code>feature_timeseries_daily_sales</code>, lalu memuatnya ke memori studio.</li>
-          <li><i>(Opsional)</i> Jika dataset sudah pernah disuntik pada sesi sebelumnya, Anda cukup klik tombol biru
-            <b>📥 2. Muat Semua Feature Store dari Firestore</b>.</li>
-        </ol>
-        <b>B. Tahap Eksperimen 4 Rumpun Algoritma (Klik masing-masing kartu warna di bawah):</b>
-        <ol>
-          <li><b>Kartu Biru &mdash; Logistic Regression (Klasifikasi Biner):</b> Latih model prediksi <i>Churn</i>,
-            amati <i>Confusion Matrix</i> &amp; bobot fitur, lalu <b>geser slider Decision Threshold</b> (0.20–0.80)
-            untuk melihat <i>trade-off</i> antara <i>Precision</i> (hemat voucher) dan <i>Recall</i> (daya tangkap
-            churn).</li>
-          <li><b>Kartu Hijau &mdash; Linear Regression (Prediksi Kontinu):</b> Uji target pertama <b>CLV 12 Bulan
-              (Rp)</b> lalu ubah dropdown ke target kedua <b>Durasi Kirim (Hari)</b>. Amati kedekatan titik pada garis
-            diagonal <i>Aktual = Prediksi</i>, nilai <b>R&sup2;, MAE, RMSE</b>, serta koefisien fitur.</li>
-          <li><b>Kartu Oranye &mdash; K-Means Clustering (Segmentasi RFM):</b> Latih dengan <code>K = 3</code> lalu ubah
-            ke <code>K = 4</code>. Bandingkan penurunan <b>SSE / Inertia</b> (<i>Elbow Method</i>), pola sebaran di
-            <i>scatter plot</i>, dan rekomendasi aksi bisnis tiap segmen.</li>
-          <li><b>Kartu Ungu &mdash; ARIMA-Plus (Time-Series Forecasting):</b> Latih proyeksi <b>30 hari</b> dengan
-            <i>Safety Stock</i> <code>15%</code>. Amati akurasi <i>backtest</i> 14 hari (<b>MAPE</b>), pita
-            <b>Confidence Interval 95%</b>, indeks musiman mingguan, dan estimasi stok gudang. Coba ubah horizon
-            (7/14/30 hari) atau buffer stok (10%/15%/25%).</li>
-        </ol>
-        <b>C. Tahap Verifikasi Output &amp; Padanan Industri:</b>
-        <ol>
-          <li>Setiap kali melatih model, baca kotak <b>Padanan Sintaks Google BigQuery ML</b> di bagian bawah untuk
-            memahami bagaimana perintah tersebut ditulis di Data Warehouse skala enterprise (<code>CREATE MODEL</code>,
-            <code>ML.EVALUATE</code>, <code>ML.PREDICT</code>, <code>ML.FORECAST</code>).</li>
-          <li>Gunakan <b>Inspektor Koleksi ML Cloud Firestore</b> di bagian paling bawah untuk memverifikasi artefak
-            model di <code>_ml_models_registry</code> serta dokumen prediksi di <code>ml_predictions_*</code>,
-            <code>ml_clusters_rfm</code>, dan <code>ml_forecast_omset_30d</code>.</li>
-        </ol>
-        <b>D. Kamus Lengkap Singkatan &amp; Istilah (Semua 4 Modul):</b>
-        <ul>
-          <li><b>Umum &amp; Data Warehouse:</b>
-            <code>ML</code> = <i>Machine Learning</i> (Pembelajaran Mesin);
-            <code>DWH</code> = <i>Data Warehouse</i> (Gudang Data);
-            <code>BI</code> = <i>Business Intelligence</i> (Dashboard Analitik Bisnis);
-            <code>SQL</code> = <i>Structured Query Language</i> (Bahasa Kueri Database);
-            <code>30d / 90d</code> = 30 hari / 90 hari terakhir (<i>days</i>).
-          </li>
-          <li><b>Modul 1 &mdash; Logistic Regression (Klasifikasi Churn):</b>
-            <code>Decision Threshold (th)</code> = Ambang batas probabilitas (0.00–1.00) untuk memvonis pelanggan
-            sebagai Churn (1) vs Loyal (0);
-            <code>N</code> = Jumlah sampel data uji (<i>Number of Samples</i>);
-            <code>TP</code> = <i>True Positive</i> (aktual churn &amp; benar diprediksi churn);
-            <code>FP</code> = <i>False Positive</i> (aktual loyal tetapi salah diprediksi churn / boros voucher);
-            <code>FN</code> = <i>False Negative</i> (aktual churn tetapi lolos diprediksi loyal / kehilangan pelanggan);
-            <code>TN</code> = <i>True Negative</i> (aktual loyal &amp; benar diprediksi loyal);
-            <code>Precision</code> = Ketepatan tebakan churn (minim salah sasaran);
-            <code>Recall</code> = Daya tangkap churn (berapa % pelanggan churn yang berhasil tertangkap);
-            <code>F1-Score</code> = Rata-rata harmonik antara <i>Precision</i> dan <i>Recall</i>.
-          </li>
-          <li><b>Modul 2 &mdash; Linear Regression (Prediksi Kontinu):</b>
-            <code>CLV</code> = <i>Customer Lifetime Value</i> (perkiraan total nilai belanja pelanggan selama 12 bulan);
-            <code>SLA</code> = <i>Service Level Agreement</i> (standar janji lama waktu pengiriman paket);
-            <code>R&sup2;</code> = <i>R-Squared</i> / Koefisien Determinasi (seberapa baik model menjelaskan variasi
-            data, 0–1, makin dekat 1 makin akurat);
-            <code>MAE</code> = <i>Mean Absolute Error</i> (rata-rata selisih absolut prediksi vs aktual);
-            <code>RMSE</code> = <i>Root Mean Squared Error</i> (akar rata-rata kuadrat error, lebih peka pada error
-            besar/<i>outlier</i>);
-            <code>MAPE</code> = <i>Mean Absolute Percentage Error</i> (rata-rata % kesalahan prediksi);
-            <code>Bobot Std (&beta;)</code> = Koefisien Beta terstandardisasi untuk membandingkan kuat pengaruh antar
-            fitur.
-          </li>
-          <li><b>Modul 3 &mdash; K-Means Clustering (Segmentasi):</b>
-            <code>RFM</code> = <i>Recency</i> (jarak hari sejak beli terakhir), <i>Frequency</i> (berapa kali belanja),
-            <i>Monetary</i> (total nominal belanja);
-            <code>K</code> = Jumlah kelompok/klaster yang dibentuk;
-            <code>SSE</code> = <i>Sum of Squared Errors</i> / <i>Inertia</i> (total kuadrat jarak tiap anggota ke pusat
-            klaster &mdash; makin kecil makin padat/homogen);
-            <code>VIP</code> = <i>Very Important Person</i> (pelanggan bernilai tertinggi);
-            <code>Avg</code> = <i>Average</i> (rata-rata).
-          </li>
-          <li><b>Modul 4 &mdash; ARIMA-Plus (Time-Series Forecasting):</b>
-            <code>ARIMA</code> = <i>AutoRegressive Integrated Moving Average</i> (algoritma peramalan deret waktu; versi
-            <i>Plus</i> menambahkan deteksi tren, musiman, &amp; libur otomatis);
-            <code>AR(1) &amp; &phi; (Phi)</code> = <i>AutoRegressive</i> orde-1 (seberapa kuat sisa fluktuasi kemarin
-            memengaruhi hari ini);
-            <code>CI 95%</code> = <i>Confidence Interval 95%</i> (rentang batas bawah–atas perkiraan omset harian dengan
-            tingkat keyakinan 95%);
-            <code>Safety Stock</code> = Stok pengaman tambahan di gudang untuk mengantisipasi lonjakan permintaan.
-          </li>
-        </ul>
-      </div>
-    </details>
-
+    <h1>FIREBASE IN-WAREHOUSE ML ANALYTICS STUDIO (Minggu 12)</h1>
+    <div style="font-size:13px;color:#4a5568">K-Means RFM Clustering &amp; Logistic Regression Churn &bull; Model
+      Registry (<code>_ml_models_registry</code>) &bull; Batch Inference ke Cloud Firestore</div>
     <div class="row" style="margin-top:12px">
-      <div style="flex:2;min-width:240px">
-        <label>Project ID Firebase Anda (Ganti ke ID proyek Anda, mis. <code>mk-dw-20261</code>)</label>
-        <input type="text" id="pid" value="dwh-unipdu-4124031">
-      </div>
-      <div><button class="b4" onclick="seedAllDatasets()">🧪 1. Suntik Dataset Lengkap (20 Profil + 60 Hari
-          Sales)</button></div>
-      <div><button class="b1" onclick="loadAllFeatureStores()">📥 2. Muat Semua Feature Store dari Firestore</button>
-      </div>
+      <div style="flex:2;min-width:220px"><label>Project ID Firebase Anda</label><input type="text" id="pid"
+          value="dwh-unipdu-4124031"></div>
+      <div><button class="b4" onclick="seedMlFeatures()">🧪 Suntik Sampel 20 Profil Fitur Pelanggan</button></div>
+      <div><button class="b1" onclick="loadFeatureStore()">📥 Muat Feature Store dari Firestore</button></div>
     </div>
     <div id="dsInfo" style="margin-top:8px;font-size:13px;color:#2b6cb0;font-weight:bold">Dataset Feature Store: Belum
-      dimuat. Klik tombol Suntik Dataset atau Muat Feature Store terlebih dahulu.</div>
+      dimuat.</div>
+  </div>
 
-    <div class="grid2" style="margin-top:14px">
-      <div class="algo-card ac-log active" id="card-log" onclick="switchTab('log')">
-        <div class="algo-title"><span>1. Logistic Regression (Klasifikasi)</span><span class="badge" id="st-log">Belum
-            dilatih</span></div>
-        <div class="algo-desc"><i>Supervised.</i> Fungsi sigmoid memprediksi probabilitas biner (<b>Churn Ya/Tidak</b>)
-          + tuning <i>Decision Threshold</i>.</div>
-      </div>
-      <div class="algo-card ac-lin" id="card-lin" onclick="switchTab('lin')">
-        <div class="algo-title"><span>2. Linear Regression (Kontinu)</span><span class="badge" id="st-lin">Belum
-            dilatih</span></div>
-        <div class="algo-desc"><i>Supervised.</i> Memprediksi nilai angka riil: <b>Customer Lifetime Value (CLV)</b>
-          &amp; <b>Durasi Kirim (hari)</b>.</div>
-      </div>
-      <div class="algo-card ac-km" id="card-km" onclick="switchTab('km')">
-        <div class="algo-title"><span>3. K-Means Clustering (Segmentasi)</span><span class="badge" id="st-km">Belum
-            dilatih</span></div>
-        <div class="algo-desc"><i>Unsupervised.</i> Mengelompokkan pelanggan ke <b>K segmen RFM</b> (<i>VIP, Loyal,
-            At-Risk</i>) tanpa label.</div>
-      </div>
-      <div class="algo-card ac-ar" id="card-ar" onclick="switchTab('ar')">
-        <div class="algo-title"><span>4. ARIMA-Plus (Time-Series)</span><span class="badge" id="st-ar">Belum
-            dilatih</span></div>
-        <div class="algo-desc"><i>Forecasting.</i> Memproyeksikan <b>tren omset harian</b>, <b>pola musiman</b>, &amp;
-          <b>kebutuhan stok gudang 30 hari</b>.</div>
-      </div>
+  <div class="c">
+    <h2>Opsi B (Unsupervised): K-Means RFM Customer Segmentation + Scatter Plot</h2>
+    <div class="row">
+      <div style="width:180px"><label>Jumlah Klaster (K)</label><select id="kSel">
+          <option value="3" selected>K = 3 Segmen RFM</option>
+          <option value="4">K = 4 Segmen RFM</option>
+        </select></div>
+      <div><button class="b2" onclick="runKMeans()">⚙️ Latih K-Means, Simpan Registry &amp; Batch Predict ke
+          Firestore</button></div>
+      <div id="sseBadge"
+        style="padding:8px 14px;background:#edf2f7;border-radius:6px;font-size:13px;font-weight:bold;color:#1a365d">SSE
+        / Inertia: -</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:12px">
+      <div style="height:290px;position:relative;border:1px solid #e2e8f0;border-radius:6px;padding:8px"><canvas
+          id="clusterChart"></canvas></div>
+      <div id="clusterProf" style="overflow-x:auto"><i style="font-size:13px;color:#718096">Jalankan K-Means untuk
+          melihat profil rata-rata &amp; penamaan bisnis tiap segmen.</i></div>
     </div>
   </div>
 
-  <!-- TAB 1: LOGISTIC REGRESSION -->
-  <div class="c tab-pane active" id="pane-log">
-    <h2>
-      <span>1. Logistic Regression (Klasifikasi): Prediksi Churn + Decision Threshold Tuning</span>
-      <span class="badge" style="background:#ebf8ff;color:#2b6cb0">Supervised &bull; Biner (0/1)</span>
-    </h2>
-    <div class="step-box">
-      <b>🧭 Langkah Praktikum Modul 1 (Logistic Regression):</b>
-      <ol>
-        <li>Pastikan dataset sudah dimuat (status di atas menunjukkan <code>Offline=20</code> &amp;
-          <code>Online=20</code>).</li>
-        <li>Klik <b>🧠 Latih Logistic Regression</b> untuk melatih model dengan <i>Out-of-Time Split</i> (Sep = latih,
-          Okt = uji) &amp; menulis hasil ke Firestore.</li>
-        <li>Amati <b>Confusion Matrix</b> dan <b>Bobot Fitur</b> (merah = menaikkan risiko churn, hijau = menurunkan
-          risiko churn).</li>
-        <li><b>Uji Eksperimen:</b> Geser slider <b>Decision Threshold</b> ke <code>0.30</code> lalu ke <code>0.70</code>
-          &mdash; amati perubahan <i>Precision</i> vs. <i>Recall</i> serta pergeseran <code>FP</code>/<code>FN</code>.
-        </li>
-      </ol>
-    </div>
+  <div class="c">
+    <h2>Opsi A (Supervised): Logistic Regression Prediksi Churn + Decision Threshold Tuning</h2>
     <div class="row">
-      <div><button class="b1" onclick="runLogistic()">🧠 Latih Logistic Regression (Out-of-Time), Evaluasi &amp; Batch
+      <div><button class="b3" onclick="runLogistic()">🧠 Latih Logistic Regression (Out-of-Time), Evaluasi &amp; Batch
           Predict</button></div>
       <div style="flex:1;min-width:260px">
-        <label>Decision Threshold (Ambang Batas Keputusan) Interaktif: <span id="thVal" style="color:#c53030">0.50
-            (50%)</span> &mdash; Geser untuk uji trade-off Precision vs. Recall!</label>
+        <label>Decision Threshold Interaktif: <span id="thVal" style="color:#c53030">0.50</span> (Geser untuk uji
+          Precision vs. Recall!)</label>
         <input type="range" id="thSlider" min="0.20" max="0.80" step="0.05" value="0.50" style="width:100%"
           oninput="onThresholdSlide()">
       </div>
     </div>
-    <div class="info-strip" id="thExplain">
-      <b>💡 Apa itu Decision Threshold (Ambang Batas Keputusan)?</b> Model Logistic Regression menghasilkan <b>peluang
-        (probabilitas) churn 0%–100%</b>. Threshold menentukan batas vonis: pada nilai <b>0.50 (50%)</b>, pelanggan
-      dengan peluang churn <b>&ge; 50%</b> divonis <b>Churn (1)</b> (dikirimi voucher retensi), sedangkan <b>&lt;
-        50%</b> dianggap <b>Loyal (0)</b>.<br>
-      <b>Status Saat Ini (0.50 &mdash; Mode Seimbang):</b> Menyeimbangkan ketepatan sasaran voucher (<i>Precision</i>)
-      dan daya tangkap pelanggan churn (<i>Recall</i>). Coba geser ke <b>&le; 0.35</b> (<i>Jaring Lebar</i>: Recall
-      naik, risiko boros voucher/FP naik) atau ke <b>&ge; 0.70</b> (<i>Ketat</i>: hemat voucher/Precision naik, risiko
-      churn lolos/FN naik).
-    </div>
-    <div class="grid4">
+    <div class="grid4" id="evalGrid">
       <div class="kbox">
-        <div style="font-size:12px;color:#4a5568"><b>Accuracy</b> (Akurasi)</div>
+        <div style="font-size:12px;color:#4a5568">Accuracy</div>
         <div class="knum" id="mAcc">-</div>
-        <div class="ksub">(TP+TN) / N &bull; Ketepatan total</div>
       </div>
       <div class="kbox">
-        <div style="font-size:12px;color:#4a5568"><b>Precision</b> (Ketepatan Sasaran)</div>
+        <div style="font-size:12px;color:#4a5568">Precision (Hemat Voucher)</div>
         <div class="knum" id="mPrec">-</div>
-        <div class="ksub">TP / (TP+FP) &bull; Hemat voucher</div>
       </div>
       <div class="kbox">
-        <div style="font-size:12px;color:#4a5568"><b>Recall</b> (Daya Tangkap Churn)</div>
+        <div style="font-size:12px;color:#4a5568">Recall (Daya Tangkap Churn)</div>
         <div class="knum" id="mRec">-</div>
-        <div class="ksub">TP / (TP+FN) &bull; Churn tertangkap</div>
       </div>
       <div class="kbox">
-        <div style="font-size:12px;color:#4a5568"><b>F1-Score</b> (Keseimbangan)</div>
+        <div style="font-size:12px;color:#4a5568">F1-Score (Keseimbangan)</div>
         <div class="knum" id="mF1">-</div>
-        <div class="ksub">Harmonik Precision &amp; Recall</div>
       </div>
     </div>
-    <div class="split" style="display:grid;grid-template-columns:1fr 1.5fr;gap:14px;margin-top:12px">
+    <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:14px;margin-top:12px">
       <div id="cmAndWeights"><i style="font-size:13px;color:#718096">Confusion Matrix &amp; Bobot Fitur (Explainability)
-          akan tampil di sini setelah model dilatih.</i></div>
-      <div id="predTbl" style="max-height:290px;overflow:auto"><i style="font-size:13px;color:#718096">Hasil Batch
+          akan tampil di sini.</i></div>
+      <div id="predTbl" style="max-height:260px;overflow:auto"><i style="font-size:13px;color:#718096">Hasil Batch
           Inference probabilitas churn pelanggan aktif tampil di sini.</i></div>
     </div>
   </div>
 
-  <!-- TAB 2: LINEAR REGRESSION -->
-  <div class="c tab-pane" id="pane-lin">
-    <h2>
-      <span>2. Linear Regression (Kontinu): Prediksi CLV &amp; Durasi Kirim</span>
-      <span class="badge" style="background:#f0fff4;color:#22543d">Supervised &bull; Angka Riil</span>
-    </h2>
-    <div class="step-box g">
-      <b>🧭 Langkah Praktikum Modul 2 (Linear Regression):</b>
-      <ol>
-        <li>Biarkan pilihan target pada <b>Customer Lifetime Value (CLV 12 Bulan, Rp)</b>, lalu klik <b>📐 Latih Linear
-            Regression</b>.</li>
-        <li>Amati <b>R&sup2;, MAE, RMSE, MAPE</b>, grafik <i>Aktual vs. Prediksi</i> terhadap garis ideal diagonal,
-          serta tabel <b>Koefisien Regresi</b>.</li>
-        <li><b>Uji Target Kedua:</b> Ubah dropdown target ke <b>Durasi Pengiriman Paket (Hari)</b> dan klik latih lagi
-          &mdash; amati pengaruh <code>jarak_gudang_km</code> dan <code>is_luar_jawa</code> terhadap kategori SLA
-          (<code>EXPRESS</code> / <code>REGULER</code> / <code>EKSPEDISI</code>).</li>
-        <li>Bandingkan sintaks SQL <code>LINEAR_REG</code> yang muncul di panel BigQuery ML serta koleksi
-          <code>ml_predictions_clv</code> &amp; <code>ml_predictions_durasi_kirim</code> di Inspektor.</li>
-      </ol>
-    </div>
-    <div class="row">
-      <div style="min-width:280px;flex:1">
-        <label>Pilih Target Prediksi Kontinu</label>
-        <select id="linTarget" onchange="onLinTargetChange()">
-          <option value="clv" selected>Customer Lifetime Value (CLV 12 Bulan, Rp)</option>
-          <option value="durasi">Durasi Pengiriman Paket (Hari)</option>
-        </select>
-      </div>
-      <div><button class="b2" onclick="runLinearReg()">📐 Latih Linear Regression (Out-of-Time), Evaluasi &amp; Batch
-          Predict</button></div>
-    </div>
-    <div class="info-strip" id="linDesc">
-      <b>Kasus CLV:</b> Memprediksi total nilai belanja pelanggan selama 12 bulan ke depan (Rp) berdasarkan fitur RFM
-      &amp; rasio diskon untuk prioritas anggaran retensi.
-    </div>
-    <div class="grid4">
-      <div class="kbox g">
-        <div style="font-size:12px;color:#4a5568"><b>R&sup2;</b> (Koefisien Determinasi)</div>
-        <div class="knum" id="linR2">-</div>
-        <div class="ksub">R-Squared &bull; Dekati 1.0 = akurat</div>
-      </div>
-      <div class="kbox g">
-        <div style="font-size:12px;color:#4a5568"><b>MAE</b> (Mean Absolute Error)</div>
-        <div class="knum" id="linMae">-</div>
-        <div class="ksub">Rata-rata selisih absolut</div>
-      </div>
-      <div class="kbox g">
-        <div style="font-size:12px;color:#4a5568"><b>RMSE</b> (Root Mean Squared Error)</div>
-        <div class="knum" id="linRmse">-</div>
-        <div class="ksub">Akar kuadrat error (peka outlier)</div>
-      </div>
-      <div class="kbox g">
-        <div style="font-size:12px;color:#4a5568"><b>MAPE</b> (Mean Abs. % Error)</div>
-        <div class="knum" id="linMape">-</div>
-        <div class="ksub">Rata-rata persentase error</div>
-      </div>
-    </div>
-    <div class="split" style="display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-top:12px">
-      <div class="chart-wrap"><canvas id="linChart"></canvas></div>
-      <div id="linWeights" style="overflow-x:auto"><i style="font-size:13px;color:#718096">Koefisien &amp;
-          Explainability fitur Linear Regression akan tampil di sini.</i></div>
-    </div>
-    <div id="linPredTbl" style="max-height:260px;overflow:auto;margin-top:12px"><i
-        style="font-size:13px;color:#718096">Hasil Batch Prediction (Aktual vs. Prediksi &amp; Klasifikasi Nilai) akan
-        tampil di sini.</i></div>
-  </div>
-
-  <!-- TAB 3: K-MEANS CLUSTERING -->
-  <div class="c tab-pane" id="pane-km">
-    <h2>
-      <span>3. K-Means Clustering (Segmentasi): Segmentasi Pelanggan RFM + Scatter Plot</span>
-      <span class="badge" style="background:#fffaf0;color:#9c4221">Unsupervised &bull; Tanpa Label</span>
-    </h2>
-    <div class="step-box o">
-      <b>🧭 Langkah Praktikum Modul 3 (K-Means Clustering):</b>
-      <ol>
-        <li>Pilih jumlah klaster <b>K = 3 Segmen RFM</b>, lalu klik <b>⚙️ Latih K-Means</b>.</li>
-        <li>Catat angka <b>SSE / Inertia</b>, amati 3 klaster warna pada <i>scatter plot</i> (<i>Recency</i> vs.
-          <i>Belanja 30 Hari</i>), serta baca tabel profil segmen &amp; rekomendasi aksi bisnisnya.</li>
-        <li><b>Uji Elbow Method:</b> Ganti dropdown menjadi <b>K = 4 Segmen RFM</b> lalu latih ulang &mdash; amati
-          penurunan nilai <b>SSE / Inertia</b> dan pemecahan segmen menengah.</li>
-        <li>Verifikasi hasil segmentasi tiap pelanggan di Inspektor Firestore pada koleksi <code>ml_clusters_rfm</code>.
-        </li>
-      </ol>
-    </div>
-    <div class="row">
-      <div style="width:200px"><label>Jumlah Klaster (K)</label><select id="kSel">
-          <option value="3" selected>K = 3 Segmen RFM</option>
-          <option value="4">K = 4 Segmen RFM</option>
-        </select></div>
-      <div><button class="b4" onclick="runKMeans()">⚙️ Latih K-Means, Simpan Registry &amp; Batch Predict ke
-          Firestore</button></div>
-      <div id="sseBadge"
-        style="padding:8px 14px;background:#edf2f7;border-radius:6px;font-size:13px;font-weight:bold;color:#1a365d">SSE
-        (Sum of Squared Errors) / Inertia: -</div>
-    </div>
-    <div class="split" style="display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:12px">
-      <div class="chart-wrap"><canvas id="clusterChart"></canvas></div>
-      <div id="clusterProf" style="overflow-x:auto"><i style="font-size:13px;color:#718096">Jalankan K-Means untuk
-          melihat profil rata-rata &amp; rekomendasi aksi bisnis tiap segmen.</i></div>
-    </div>
-  </div>
-
-  <!-- TAB 4: ARIMA-PLUS TIME-SERIES -->
-  <div class="c tab-pane" id="pane-ar">
-    <h2>
-      <span>4. ARIMA-Plus (Time-Series): Proyeksi Omset Harian, Pola Musiman &amp; Kebutuhan Stok Gudang</span>
-      <span class="badge" style="background:#faf5ff;color:#553c9a">Time-Series &bull; Trend + Seasonal + AR(1)</span>
-    </h2>
-    <div class="step-box p">
-      <b>🧭 Langkah Praktikum Modul 4 (ARIMA-Plus Time-Series):</b>
-      <ol>
-        <li>Pastikan <code>Time-Series=60 hari</code> sudah dimuat, pilih Horizon <b>30 Hari ke Depan</b> dan Safety
-          Stock <b>15%</b>, lalu klik <b>📈 Latih ARIMA-Plus</b>.</li>
-        <li>Evaluasi akurasi <b>Backtest 14 Hari (MAPE &amp; RMSE)</b> dan amati grafik historis (biru), proyeksi
-          (ungu), serta pita <b>Confidence Interval 95%</b>.</li>
-        <li>Analisis tabel <b>Dekomposisi Komponen</b> (kenaikan tren per hari, puncak akhir pekan Sabtu–Minggu, &amp;
-          lonjakan tanggal gajian ⭐ 25–28) serta total <b>Kebutuhan Stok Gudang</b>.</li>
-        <li><b>Uji Skenario Gudang:</b> Ubah Horizon ke <code>7</code> / <code>14</code> hari atau naikkan Safety Stock
-          ke <code>25%</code>, latih ulang, lalu cek hasil di koleksi <code>ml_forecast_omset_30d</code>.</li>
-      </ol>
-    </div>
-    <div class="row">
-      <div style="width:190px">
-        <label>Horizon Proyeksi</label>
-        <select id="arHorizon">
-          <option value="7">7 Hari ke Depan</option>
-          <option value="14">14 Hari ke Depan</option>
-          <option value="30" selected>30 Hari ke Depan</option>
-        </select>
-      </div>
-      <div style="width:210px">
-        <label>Buffer Safety Stock Gudang</label>
-        <select id="arSafety">
-          <option value="0.10">10% (Efisien / Low Buffer)</option>
-          <option value="0.15" selected>15% (Standar Gudang)</option>
-          <option value="0.25">25% (Antisipasi Lonjakan)</option>
-        </select>
-      </div>
-      <div><button class="b3" onclick="runArimaPlus()">📈 Latih ARIMA-Plus, Backtest 14h &amp; Forecast ke
-          Firestore</button></div>
-    </div>
-    <div class="info-strip" style="background:#faf5ff;border-color:#d6bcfa;color:#44337a">
-      <b>Cara Kerja Dekomposisi ARIMA-Plus:</b> Memisahkan deret waktu historis 60 hari menjadi <b>Tren Linear</b> +
-      <b>Pola Musiman Mingguan (Sen–Min)</b> + <b>Efek Tanggal Gajian (tgl 25–28)</b> + <b>Autoregressive Residual
-        AR(1)</b>, lalu menghitung pita <b>Confidence Interval 95%</b> serta <b>Rekomendasi Stok Gudang</b>.
-    </div>
-    <div class="grid4">
-      <div class="kbox p">
-        <div style="font-size:12px;color:#4a5568"><b>MAPE</b> (Mean Abs. % Error)</div>
-        <div class="knum" id="arMape">-</div>
-        <div class="ksub">Backtest 14h &bull; &lt;10% = Sangat Akurat</div>
-      </div>
-      <div class="kbox p">
-        <div style="font-size:12px;color:#4a5568"><b>RMSE</b> (Root Mean Squared Error)</div>
-        <div class="knum" id="arRmse">-</div>
-        <div class="ksub">Deviasi harian backtest omset</div>
-      </div>
-      <div class="kbox p">
-        <div style="font-size:12px;color:#4a5568"><b>Total Proyeksi Omset</b></div>
-        <div class="knum" id="arTotRev">-</div>
-        <div class="ksub" id="arTotRevSub">Selama horizon proyeksi</div>
-      </div>
-      <div class="kbox p">
-        <div style="font-size:12px;color:#4a5568"><b>Kebutuhan Stok Gudang</b></div>
-        <div class="knum" id="arTotStok">-</div>
-        <div class="ksub" id="arTotStokSub">Termasuk safety stock</div>
-      </div>
-    </div>
-    <div class="chart-wrap" style="height:320px;margin-top:12px"><canvas id="arChart"></canvas></div>
-    <div class="split" style="display:grid;grid-template-columns:1fr 1.6fr;gap:14px;margin-top:12px">
-      <div id="arDecomp" style="overflow-x:auto"><i style="font-size:13px;color:#718096">Ringkasan dekomposisi tren
-          &amp; indeks musiman mingguan tampil di sini.</i></div>
-      <div id="arTbl" style="max-height:280px;overflow:auto"><i style="font-size:13px;color:#718096">Tabel proyeksi
-          omset harian, rentang 95% CI, &amp; rekomendasi stok gudang tampil di sini.</i></div>
-    </div>
-  </div>
-
-  <!-- BIGQUERY ML EQUIVALENT -->
   <div class="c">
     <h2>Padanan Sintaks Standar Industri (Google BigQuery ML)</h2>
     <pre class="sql"
-      id="bqSql">-- Latih salah satu dari 4 model di atas (Logistic Regression, Linear Regression, K-Means, atau ARIMA-Plus) untuk melihat padanan sintaks SQL BigQuery ML.</pre>
+      id="bqSql">-- Latih model K-Means atau Logistic Regression di atas untuk melihat padanan sintaks SQL BigQuery ML.</pre>
   </div>
 
-  <!-- LOG & FIRESTORE INSPECTOR -->
   <div class="c">
     <h2>Console Log &amp; Inspektor Koleksi ML Cloud Firestore</h2>
-    <div id="log">[READY] Masukkan Project ID Firebase Anda, klik Suntik Dataset Lengkap (atau Muat Feature Store), lalu
-      jalankan keempat rumpun algoritma ML.</div>
+    <div id="log">[READY] Masukkan Project ID, suntik/muat Feature Store, lalu latih K-Means dan Logistic Regression.
+    </div>
     <div class="row" style="margin-top:10px">
-      <div style="width:410px"><select id="colSel">
-          <option value="_ml_models_registry">_ml_models_registry (Artefak &amp; Metrik 4 Model)</option>
-          <option value="ml_predictions_churn">ml_predictions_churn (1. Hasil Logistic Regression - Churn)</option>
-          <option value="ml_predictions_clv">ml_predictions_clv (2a. Hasil Linear Regression - CLV)</option>
-          <option value="ml_predictions_durasi_kirim">ml_predictions_durasi_kirim (2b. Hasil Linear Regression - Durasi
-            Kirim)</option>
-          <option value="ml_clusters_rfm">ml_clusters_rfm (3. Hasil K-Means - Segmentasi RFM)</option>
-          <option value="ml_forecast_omset_30d">ml_forecast_omset_30d (4. Hasil ARIMA-Plus - Forecast Omset &amp; Stok)
-          </option>
-          <option value="feature_timeseries_daily_sales">feature_timeseries_daily_sales (Sumber Time-Series 60 Hari)
-          </option>
+      <div style="width:320px"><select id="colSel">
+          <option value="_ml_models_registry">_ml_models_registry (Artefak &amp; Metrik Model)</option>
+          <option value="ml_clusters_rfm">ml_clusters_rfm (Hasil Segmentasi K-Means)</option>
+          <option value="ml_predictions_churn">ml_predictions_churn (Hasil Skor Probabilitas Churn)</option>
         </select></div>
       <div><button class="b1" onclick="inspectCol()">🔍 Inspeksi Koleksi Firestore</button></div>
     </div>
@@ -913,52 +569,13 @@
     const docId = v => String(v).replace(/[\/\s]+/g, "_");
     const rn = (p, c, id) => `projects/${p}/databases/(default)/documents/${c}/${id}`;
     const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const fmtRp = n => "Rp" + Math.round(Number(n) || 0).toLocaleString("id-ID");
     const log = m => { const b = $("log"); b.textContent += `\n[${new Date().toLocaleTimeString()}] ${m}`; b.scrollTop = b.scrollHeight; };
     const toF = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v == null || Number.isNaN(v) ? { nullValue: null } : typeof v === "boolean" ? { booleanValue: v } : Number.isInteger(v) ? { integerValue: String(v) } : typeof v === "number" ? { doubleValue: v } : { stringValue: String(v) }]));
     const fromF = d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, "integerValue" in v ? parseInt(v.integerValue, 10) : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue : "nullValue" in v ? null : v.stringValue]));
     const upd = (p, c, id, o) => ({ update: { name: rn(p, c, docId(id)), fields: toF(o) } });
 
-    let ONLINE_ROWS = [], OFFLINE_ROWS = [], TS_ROWS = [];
-    let LOG_MODEL = null, TEST_ROWS = [];
-    let SCATTER_KM = null, CHART_LIN = null, CHART_AR = null;
-    const SQL_BY_TAB = { log: "", lin: "", km: "", ar: "" };
+    let ONLINE_ROWS = [], OFFLINE_ROWS = [], LOG_MODEL = null, TEST_ROWS = [], SCATTER = null;
     const ML_COLS = ["hari_sejak_transaksi_terakhir", "frekuensi_transaksi_90d", "total_belanja_30d", "rasio_diskon_90d"];
-    const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-
-    function switchTab(t) {
-      ["log", "lin", "km", "ar"].forEach(k => {
-        $("card-" + k).classList.toggle("active", k === t);
-        $("pane-" + k).classList.toggle("active", k === t);
-      });
-      if (SQL_BY_TAB[t]) $("bqSql").textContent = SQL_BY_TAB[t];
-      setTimeout(() => {
-        if (t === "lin" && CHART_LIN) CHART_LIN.resize();
-        if (t === "km" && SCATTER_KM) SCATTER_KM.resize();
-        if (t === "ar" && CHART_AR) CHART_AR.resize();
-      }, 30);
-    }
-
-    function markDone(t, label) {
-      const b = $("st-" + t);
-      b.textContent = label || "Terlatih ✓";
-      b.classList.add("done");
-      markFlowStep("fp-" + t);
-    }
-
-    function markFlowStep(id) {
-      const el = $(id);
-      if (!el) return;
-      el.classList.add("done");
-      if (!el.textContent.endsWith(" ✓")) el.textContent += " ✓";
-    }
-
-    function onLinTargetChange() {
-      const isClv = $("linTarget").value === "clv";
-      $("linDesc").innerHTML = isClv
-        ? "<b>Kasus CLV (Customer Lifetime Value):</b> Memprediksi total nilai belanja pelanggan selama 12 bulan ke depan (Rp) dari fitur RFM &amp; rasio diskon untuk prioritas anggaran retensi."
-        : "<b>Kasus Durasi Kirim (Hari):</b> Memprediksi lama waktu pengiriman paket (hari) berdasarkan jarak gudang (km), berat paket (kg), jumlah item, dan lokasi luar Jawa untuk SLA logistik.";
-    }
 
     async function listAll(coll) {
       const rows = []; let tok = "";
@@ -970,102 +587,41 @@
       } while (tok);
       return rows;
     }
-
     async function commit(writes) {
       for (let i = 0; i < writes.length; i += 400) {
-        const res = await fetch(`${BASE(pid())}:commit`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ writes: writes.slice(i, i + 400) })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status} saat commit Firestore`);
+        const res = await fetch(`${BASE(pid())}:commit`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ writes: writes.slice(i, i + 400) }) });
+        if (!res.ok) throw new Error(`HTTP ${res.status} saat commit`);
       }
     }
 
-    async function seedAllDatasets() {
+    async function seedMlFeatures() {
       try {
         const P = pid(), now = new Date().toISOString();
-        // 20 pelanggan: [id, rec, freq, spend30d, disc%, is_churn, split(train/test), clv12m, jarak_km, berat_kg, jml_item, luar_jawa, durasi_hari]
-        // Train (2026-09-30): 14 profil lintas VIP, Loyal, At-Risk | Test (2026-10-31): 6 profil lintas VIP, Loyal, At-Risk
+        // 20 pelanggan dengan pola realistis: VIP Champions, Loyal Regulars, & At-Risk/Churn
         const raw = [
-          ["CUST-ML-01", 3, 12, 18500000, 5, 0, "2026-09-30", 156000000, 45, 2.5, 4, 0, 1.4],
-          ["CUST-ML-02", 5, 10, 15200000, 6, 0, "2026-09-30", 115000000, 180, 4.0, 6, 0, 2.6],
-          ["CUST-ML-03", 2, 14, 21000000, 4, 0, "2026-09-30", 168000000, 85, 1.8, 3, 0, 1.8],
-          ["CUST-ML-04", 7, 9, 13400000, 8, 0, "2026-10-31", 118500000, 320, 5.5, 5, 0, 3.2],
-          ["CUST-ML-05", 4, 11, 16800000, 5, 0, "2026-10-31", 129000000, 760, 3.2, 4, 0, 3.3],
-          ["CUST-ML-06", 14, 6, 6200000, 12, 0, "2026-09-30", 63500000, 120, 6.0, 5, 0, 2.0],
-          ["CUST-ML-07", 18, 5, 5400000, 15, 0, "2026-09-30", 45000000, 620, 8.5, 7, 0, 4.5],
-          ["CUST-ML-08", 22, 4, 4800000, 10, 0, "2026-09-30", 47800000, 950, 4.5, 3, 1, 5.5],
-          ["CUST-ML-09", 16, 6, 7100000, 11, 0, "2026-09-30", 61200000, 260, 2.2, 2, 0, 2.5],
-          ["CUST-ML-10", 25, 5, 5900000, 14, 0, "2026-09-30", 55800000, 1180, 9.0, 8, 1, 7.8],
-          ["CUST-ML-11", 19, 4, 4300000, 13, 0, "2026-09-30", 36200000, 410, 3.8, 4, 0, 2.6],
-          ["CUST-ML-12", 28, 4, 3900000, 16, 0, "2026-10-31", 41000000, 890, 7.2, 6, 1, 6.7],
-          ["CUST-ML-13", 35, 3, 2600000, 18, 1, "2026-09-30", 25500000, 540, 11.0, 9, 0, 4.8],
-          ["CUST-ML-14", 48, 2, 1400000, 22, 1, "2026-09-30", 11200000, 1320, 12.5, 8, 1, 7.6],
-          ["CUST-ML-15", 62, 1, 850000, 25, 1, "2026-09-30", 8900000, 210, 1.5, 1, 0, 1.5],
-          ["CUST-ML-16", 75, 1, 450000, 28, 1, "2026-09-30", 3500000, 1460, 14.0, 10, 1, 9.2],
-          ["CUST-ML-17", 54, 2, 1100000, 20, 1, "2026-09-30", 11800000, 690, 6.5, 5, 0, 3.5],
-          ["CUST-ML-18", 82, 1, 200000, 30, 1, "2026-10-31", 2800000, 1120, 10.5, 7, 1, 6.8],
-          ["CUST-ML-19", 44, 2, 1800000, 19, 0, "2026-10-31", 14800000, 150, 3.0, 2, 0, 2.2],
-          ["CUST-ML-20", 68, 1, 600000, 24, 1, "2026-10-31", 6800000, 820, 5.0, 4, 1, 5.2]
+          ["CUST-ML-01", 3, 12, 18500000, 5, 0], ["CUST-ML-02", 5, 10, 15200000, 6, 0], ["CUST-ML-03", 2, 14, 21000000, 4, 0], ["CUST-ML-04", 7, 9, 13400000, 8, 0], ["CUST-ML-05", 4, 11, 16800000, 5, 0],
+          ["CUST-ML-06", 14, 6, 6200000, 12, 0], ["CUST-ML-07", 18, 5, 5400000, 15, 0], ["CUST-ML-08", 22, 4, 4800000, 10, 0], ["CUST-ML-09", 16, 6, 7100000, 11, 0], ["CUST-ML-10", 25, 5, 5900000, 14, 0],
+          ["CUST-ML-11", 19, 4, 4300000, 13, 0], ["CUST-ML-12", 28, 4, 3900000, 16, 0], ["CUST-ML-13", 35, 3, 2600000, 18, 1], ["CUST-ML-14", 48, 2, 1400000, 22, 1], ["CUST-ML-15", 62, 1, 850000, 25, 1],
+          ["CUST-ML-16", 75, 1, 450000, 28, 1], ["CUST-ML-17", 54, 2, 1100000, 20, 1], ["CUST-ML-18", 82, 1, 200000, 30, 1], ["CUST-ML-19", 44, 2, 1800000, 19, 0], ["CUST-ML-20", 68, 1, 600000, 24, 1]
         ];
         const writes = [];
-        raw.forEach(([cid, rec, freq, spend, disc, churn, fDate, clv, jarak, berat, item, luarJawa, durasi]) => {
-          const obj = {
-            id_pelanggan_nk: cid, feature_timestamp: fDate,
-            hari_sejak_transaksi_terakhir: rec, frekuensi_transaksi_90d: freq,
-            total_belanja_30d: spend, rasio_diskon_90d: disc, is_churn: churn,
-            clv_12m_aktual: clv, jarak_gudang_km: jarak, berat_paket_kg: berat,
-            jumlah_item_order: item, is_luar_jawa: luarJawa, durasi_kirim_aktual_hari: durasi,
-            materialized_at: now
-          };
+        raw.forEach(([cid, rec, freq, spend, disc, churn], idx) => {
+          const fDate = idx < 14 ? "2026-09-30" : "2026-10-31"; // Out-of-Time split: 14 train (Sep), 6 test (Okt)
+          const obj = { id_pelanggan_nk: cid, feature_timestamp: fDate, hari_sejak_transaksi_terakhir: rec, frekuensi_transaksi_90d: freq, total_belanja_30d: spend, rasio_diskon_90d: disc, is_churn: churn, materialized_at: now };
           writes.push(upd(P, "feature_offline_customer_stats", `${cid}_${fDate}`, obj));
           writes.push(upd(P, "feature_online_customer_latest", cid, obj));
         });
-
-        // 60 Hari Time-Series Penjualan & Unit Gudang (2026-09-01 s.d. 2026-10-30)
-        const start = new Date("2026-09-01T00:00:00Z");
-        const dowMult = [1.18, 0.90, 0.94, 1.00, 1.04, 1.12, 1.24]; // Min..Sab
-        let prevRes = 0;
-        for (let i = 0; i < 60; i++) {
-          const d = new Date(start.getTime() + i * 86400000);
-          const iso = d.toISOString().slice(0, 10);
-          const dow = d.getUTCDay();
-          const dom = d.getUTCDate();
-          const isPayday = (dom >= 25 && dom <= 28) ? 1 : 0;
-          const trend = 14000000 + i * 115000;
-          const seasonal = trend * (dowMult[dow] - 1);
-          const paydayBoost = isPayday ? 2250000 : 0;
-          // Smooth deterministic AR(1)-like noise
-          const eps = Math.sin(i * 1.37) * 420000 + Math.cos(i * 0.61) * 280000;
-          const res = 0.45 * prevRes + eps;
-          prevRes = res;
-          const omset = Math.round(Math.max(8000000, trend + seasonal + paydayBoost + res));
-          const avgPrice = 345000 + Math.round(Math.sin(i * 0.5) * 12000);
-          const unit = Math.max(20, Math.round(omset / avgPrice));
-          writes.push(upd(P, "feature_timeseries_daily_sales", iso, {
-            tanggal: iso, hari_ke: dow, nama_hari: DAY_NAMES[dow],
-            omset_harian: omset, unit_terjual: unit, is_payday: isPayday, materialized_at: now
-          }));
-        }
-
         await commit(writes);
-        log("SEED LENGKAP OK: 20 profil fitur pelanggan (Churn, RFM, CLV, Durasi Kirim) + 60 hari time-series omset & stok ditulis ke Firestore.");
-        await loadAllFeatureStores();
+        log("SEED 20 PROFIL OK: 20 profil fitur pelanggan (termasuk label historis Out-of-Time) ditulis ke Offline & Online Store.");
+        await loadFeatureStore();
       } catch (e) { log("ERROR Seed: " + e.message); }
     }
 
-    async function loadAllFeatureStores() {
+    async function loadFeatureStore() {
       try {
-        [OFFLINE_ROWS, ONLINE_ROWS, TS_ROWS] = await Promise.all([
-          listAll("feature_offline_customer_stats"),
-          listAll("feature_online_customer_latest"),
-          listAll("feature_timeseries_daily_sales")
-        ]);
-        TS_ROWS.sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
-        $("dsInfo").textContent = `Feature Store Siap: Offline=${OFFLINE_ROWS.length} snapshots | Online=${ONLINE_ROWS.length} pelanggan aktif | Time-Series=${TS_ROWS.length} hari penjualan.`;
-        if (ONLINE_ROWS.length > 0 && TS_ROWS.length > 0) markFlowStep("fp-data");
-        log(`FEATURE STORE LOADED: Offline=${OFFLINE_ROWS.length}, Online=${ONLINE_ROWS.length}, Time-Series=${TS_ROWS.length} hari.`);
+        [OFFLINE_ROWS, ONLINE_ROWS] = await Promise.all([listAll("feature_offline_customer_stats"), listAll("feature_online_customer_latest")]);
+        $("dsInfo").textContent = `Dataset Feature Store Siap: Offline=${OFFLINE_ROWS.length} snapshots | Online=${ONLINE_ROWS.length} pelanggan aktif.`;
+        log(`FEATURE STORE LOADED: Offline=${OFFLINE_ROWS.length}, Online=${ONLINE_ROWS.length}.`);
       } catch (e) { log("ERROR Muat Feature Store: " + e.message); }
     }
 
@@ -1080,13 +636,79 @@
       return { stats, vectors: rows.map(r => cols.map(c => ((Number(r[c]) || 0) - stats[c].mean) / stats[c].std)) };
     }
 
-    // ============================================================
-    // 1. LOGISTIC REGRESSION (KLASIFIKASI CHURN)
-    // ============================================================
+    async function runKMeans() {
+      try {
+        if (ONLINE_ROWS.length < 4) throw new Error("Data pelanggan < 4! Klik Suntik Sampel 20 Profil Fitur terlebih dahulu.");
+        const k = parseInt($("kSel").value, 10), P = pid();
+        const cols = ["hari_sejak_transaksi_terakhir", "frekuensi_transaksi_90d", "total_belanja_30d"];
+        const { stats, vectors } = standardize(ONLINE_ROWS, cols);
+        // Inisialisasi deterministik merata berdasarkan peringkat total_belanja_30d
+        const order = ONLINE_ROWS.map((r, i) => ({ i, v: Number(r.total_belanja_30d) || 0 })).sort((a, b) => a.v - b.v);
+        let centroids = Array.from({ length: k }, (_, c) => [...vectors[order[Math.floor(((c + 0.5) * order.length) / k)].i]]);
+        let labels = new Array(vectors.length).fill(0);
+        const dist2 = (a, b) => a.reduce((s, v, j) => s + (v - b[j]) ** 2, 0);
+
+        for (let it = 0; it < 30; it++) {
+          labels = vectors.map(v => centroids.reduce((best, c, i) => dist2(v, c) < dist2(v, centroids[best]) ? i : best, 0));
+          centroids = centroids.map((oldC, ci) => {
+            const mem = vectors.filter((_, idx) => labels[idx] === ci);
+            return mem.length ? cols.map((_, j) => mem.reduce((s, m) => s + m[j], 0) / mem.length) : oldC;
+          });
+        }
+        const sse = Number(vectors.reduce((s, v, i) => s + dist2(v, centroids[labels[i]]), 0).toFixed(3));
+        $("sseBadge").textContent = `SSE / Inertia (K=${k}): ${sse}`;
+
+        // Auto-Profiling Segmen Bisnis berdasarkan rata-rata omset tiap klaster
+        const profs = Array.from({ length: k }, (_, ci) => {
+          const m = ONLINE_ROWS.filter((_, idx) => labels[idx] === ci);
+          const avg = f => m.length ? m.reduce((s, r) => s + (Number(r[f]) || 0), 0) / m.length : 0;
+          return { ci, count: m.length, avgRec: Math.round(avg("hari_sejak_transaksi_terakhir")), avgFreq: Number(avg("frekuensi_transaksi_90d").toFixed(1)), avgSpend: Math.round(avg("total_belanja_30d")) };
+        }).sort((a, b) => b.avgSpend - a.avgSpend);
+
+        const segNames = k === 3 ? ["VIP Champions", "Loyal Regulars", "At-Risk / Dormant"] : ["VIP Champions", "Loyal Growing", "Occasional Buyers", "At-Risk / Dormant"];
+        const segAction = k === 3 ? ["Program Loyalitas Eksklusif", "Cross-Sell & Bundling", "Voucher Retensi Segera"] : ["VIP Concierge", "Upsell Paket", "Promo Flash Sale", "Win-Back Campaign"];
+        const nameMap = {};
+        profs.forEach((p, rank) => { p.segmen = segNames[rank]; p.aksi = segAction[rank]; nameMap[p.ci] = segNames[rank]; });
+
+        // Commit ke Firestore: _ml_models_registry & ml_clusters_rfm
+        const now = new Date().toISOString();
+        const writes = [upd(P, "_ml_models_registry", "model_segmentasi_rfm", {
+          model_type: "KMEANS", num_clusters: k, features: cols.join(", "), sse_inertia: sse,
+          centroids_json: JSON.stringify(centroids), scaler_json: JSON.stringify(stats), trained_at: now
+        })];
+        ONLINE_ROWS.forEach((r, idx) => {
+          writes.push(upd(P, "ml_clusters_rfm", r.id_pelanggan_nk, {
+            id_pelanggan_nk: r.id_pelanggan_nk, cluster_id: labels[idx] + 1, nama_segmen: nameMap[labels[idx]],
+            hari_sejak_transaksi_terakhir: Number(r.hari_sejak_transaksi_terakhir) || 0,
+            frekuensi_transaksi_90d: Number(r.frekuensi_transaksi_90d) || 0,
+            total_belanja_30d: Number(r.total_belanja_30d) || 0, predicted_at: now
+          }));
+        });
+        await commit(writes);
+
+        // Render Profil & Scatter Plot Chart.js
+        $("clusterProf").innerHTML = `<table><tr><th>Segmen Bisnis</th><th>Jml</th><th>Avg Recency</th><th>Avg Freq</th><th>Avg Spend</th><th>Rekomendasi Aksi</th></tr>${profs.map(p => `<tr><td><b>${p.segmen}</b></td><td>${p.count}</td><td>${p.avgRec}h</td><td>${p.avgFreq}x</td><td>Rp${p.avgSpend.toLocaleString("id-ID")}</td><td>${p.aksi}</td></tr>`).join("")}</table>`;
+        const palette = ["#0284c7", "#38a169", "#e53e3e", "#dd6b20"];
+        if (SCATTER) SCATTER.destroy();
+        SCATTER = new Chart($("clusterChart"), {
+          type: "scatter",
+          data: {
+            datasets: profs.map((p, rank) => ({
+              label: p.segmen, backgroundColor: palette[rank % palette.length], pointRadius: 7,
+              data: ONLINE_ROWS.filter((_, i) => labels[i] === p.ci).map(r => ({ x: Number(r.hari_sejak_transaksi_terakhir) || 0, y: (Number(r.total_belanja_30d) || 0) / 1e6 }))
+            }))
+          },
+          options: { responsive: true, maintainAspectRatio: false, scales: { x: { title: { display: true, text: "Recency (Hari Sejak Transaksi Terakhir)" } }, y: { beginAtZero: true, title: { display: true, text: "Total Belanja 30 Hari (Juta Rp)" } } } }
+        });
+        $("bqSql").textContent = `CREATE OR REPLACE MODEL \`${P}.model_segmentasi_rfm\`\nOPTIONS(model_type='KMEANS', num_clusters=${k}, standardize_features=TRUE) AS\nSELECT hari_sejak_transaksi_terakhir, frekuensi_transaksi_90d, total_belanja_30d\nFROM \`${P}.feature_online_customer_latest\`;`;
+        log(`K-MEANS OK (K=${k}, SSE=${sse}): Artefak disimpan ke _ml_models_registry & ${ONLINE_ROWS.length} segmen ke ml_clusters_rfm.`);
+      } catch (e) { log("ERROR K-Means: " + e.message); }
+    }
+
     async function runLogistic() {
       try {
         const labeled = OFFLINE_ROWS.filter(r => r.is_churn === 0 || r.is_churn === 1);
-        if (labeled.length < 8) throw new Error("Data berlabel is_churn < 8! Klik Suntik Dataset Lengkap terlebih dahulu.");
+        if (labeled.length < 8) throw new Error("Data berlabel is_churn < 8! Klik Suntik Sampel 20 Profil Fitur terlebih dahulu.");
         const sorted = [...labeled].sort((a, b) => String(a.feature_timestamp).localeCompare(String(b.feature_timestamp)));
         const splitIdx = Math.max(6, Math.floor(sorted.length * 0.7));
         const trainRows = sorted.slice(0, splitIdx);
@@ -1096,23 +718,17 @@
         const y = trainRows.map(r => Number(r.is_churn));
         let w = new Array(ML_COLS.length).fill(0), b = 0;
         const sig = z => 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, z))));
-        for (let ep = 0; ep < 450; ep++) {
+        for (let ep = 0; ep < 400; ep++) {
           const dw = new Array(ML_COLS.length).fill(0); let db = 0;
-          vectors.forEach((x, i) => {
-            const err = sig(x.reduce((s, v, j) => s + v * w[j], b)) - y[i];
-            x.forEach((v, j) => dw[j] += err * v); db += err;
-          });
-          w = w.map((val, j) => val - (0.15 * dw[j]) / vectors.length);
-          b -= (0.15 * db) / vectors.length;
+          vectors.forEach((x, i) => { const err = sig(x.reduce((s, v, j) => s + v * w[j], b)) - y[i]; x.forEach((v, j) => dw[j] += err * v); db += err; });
+          w = w.map((val, j) => val - (0.15 * dw[j]) / vectors.length); b -= (0.15 * db) / vectors.length;
         }
-        LOG_MODEL = {
-          w, b, stats, cols: ML_COLS,
-          predictProb: row => sig(ML_COLS.reduce((s, c, j) => s + (((Number(row[c]) || 0) - stats[c].mean) / stats[c].std) * w[j], b))
-        };
+        LOG_MODEL = { w, b, stats, cols: ML_COLS, predictProb: row => sig(ML_COLS.reduce((s, c, j) => s + (((Number(row[c]) || 0) - stats[c].mean) / stats[c].std) * w[j], b)) };
 
         const th = parseFloat($("thSlider").value);
         const ev = renderLogisticEval(th);
 
+        // Simpan Artefak ke _ml_models_registry & Batch Predict ke ml_predictions_churn
         const P = pid(), now = new Date().toISOString();
         const writes = [upd(P, "_ml_models_registry", "model_prediksi_churn", {
           model_type: "LOGISTIC_REGRESSION", train_rows: trainRows.length, test_rows: TEST_ROWS.length,
@@ -1123,19 +739,14 @@
         const preds = ONLINE_ROWS.map(r => {
           const prob = Number(LOG_MODEL.predictProb(r).toFixed(4));
           const tier = prob >= 0.7 ? "HIGH_RISK" : prob >= th ? "MEDIUM_RISK" : "LOW_RISK";
-          writes.push(upd(P, "ml_predictions_churn", r.id_pelanggan_nk, {
-            id_pelanggan_nk: r.id_pelanggan_nk, probabilitas_churn: prob,
-            predicted_is_churn: prob >= th ? 1 : 0, risiko_tier: tier, predicted_at: now
-          }));
+          writes.push(upd(P, "ml_predictions_churn", r.id_pelanggan_nk, { id_pelanggan_nk: r.id_pelanggan_nk, probabilitas_churn: prob, predicted_is_churn: prob >= th ? 1 : 0, risiko_tier: tier, predicted_at: now }));
           return { id: r.id_pelanggan_nk, rec: r.hari_sejak_transaksi_terakhir, spend: r.total_belanja_30d, prob, tier };
         }).sort((a, b) => b.prob - a.prob);
         await commit(writes);
 
-        $("predTbl").innerHTML = `<table><tr><th>Pelanggan</th><th>Recency (Hari)</th><th>Belanja 30 Hari</th><th>Probabilitas Churn</th><th>Tier Risiko</th></tr>${preds.map(p => `<tr><td><b>${esc(p.id)}</b></td><td>${p.rec} hari</td><td class="num">${fmtRp(p.spend)}</td><td class="num"><b>${(p.prob * 100).toFixed(1)}%</b></td><td class="${p.tier === "HIGH_RISK" ? "hi" : p.tier === "MEDIUM_RISK" ? "med" : "lo"}">${p.tier}</td></tr>`).join("")}</table>`;
-        SQL_BY_TAB.log = `-- 1. LOGISTIC REGRESSION (Klasifikasi Biner Churn)\nCREATE OR REPLACE MODEL \`${P}.model_prediksi_churn\`\nOPTIONS(model_type='LOGISTIC_REGRESSION', input_label_cols=['is_churn'], auto_class_weights=TRUE) AS\nSELECT is_churn, ${ML_COLS.join(", ")}\nFROM \`${P}.feature_offline_customer_stats\` WHERE feature_timestamp <= '2026-09-30';\n\nSELECT * FROM ML.EVALUATE(MODEL \`${P}.model_prediksi_churn\`,\n  (SELECT * FROM \`${P}.feature_offline_customer_stats\` WHERE feature_timestamp > '2026-09-30'));\n\nSELECT id_pelanggan_nk, predicted_is_churn, predicted_is_churn_probs\nFROM ML.PREDICT(MODEL \`${P}.model_prediksi_churn\`, TABLE \`${P}.feature_online_customer_latest\`);`;
-        $("bqSql").textContent = SQL_BY_TAB.log;
-        markDone("log", `F1 ${(ev.f1 * 100).toFixed(0)}% ✓`);
-        log(`1. LOGISTIC REGRESSION OK: Train=${trainRows.length}, Test=${TEST_ROWS.length}, F1=${ev.f1}. Disimpan ke _ml_models_registry & ${preds.length} prediksi ke ml_predictions_churn.`);
+        $("predTbl").innerHTML = `<table><tr><th>Pelanggan</th><th>Recency</th><th>Belanja 30d</th><th>Prob. Churn</th><th>Tier Risiko</th></tr>${preds.map(p => `<tr><td><b>${esc(p.id)}</b></td><td>${p.rec}h</td><td>Rp${(Number(p.spend) || 0).toLocaleString("id-ID")}</td><td><b>${(p.prob * 100).toFixed(1)}%</b></td><td class="${p.tier === "HIGH_RISK" ? "hi" : p.tier === "MEDIUM_RISK" ? "med" : "lo"}">${p.tier}</td></tr>`).join("")}</table>`;
+        $("bqSql").textContent = `CREATE OR REPLACE MODEL \`${P}.model_prediksi_churn\`\nOPTIONS(model_type='LOGISTIC_REGRESSION', input_label_cols=['is_churn'], auto_class_weights=TRUE) AS\nSELECT is_churn, ${ML_COLS.join(", ")}\nFROM \`${P}.feature_offline_customer_stats\` WHERE feature_timestamp <= '2026-09-30';\n\nSELECT * FROM ML.EVALUATE(MODEL \`${P}.model_prediksi_churn\`, (SELECT * FROM \`${P}.feature_offline_customer_stats\` WHERE feature_timestamp > '2026-09-30'));`;
+        log(`LOGISTIC REGRESSION OK: Train=${trainRows.length}, Test=${TEST_ROWS.length}, F1=${ev.f1}. Disimpan ke _ml_models_registry & ${preds.length} prediksi ke ml_predictions_churn.`);
       } catch (e) { log("ERROR Logistic: " + e.message); }
     }
 
@@ -1153,462 +764,23 @@
       $("mPrec").textContent = (prec * 100).toFixed(1) + "%";
       $("mRec").textContent = (rec * 100).toFixed(1) + "%";
       $("mF1").textContent = (f1 * 100).toFixed(1) + "%";
-      const wRows = ML_COLS.map((c, i) => `<tr><td>${c}</td><td class="num"><b style="color:${LOG_MODEL.w[i] > 0 ? "#c53030" : "#276749"}">${LOG_MODEL.w[i].toFixed(3)}</b></td><td>${LOG_MODEL.w[i] > 0 ? "Menaikkan risiko churn" : "Menurunkan risiko churn"}</td></tr>`).join("");
-      $("cmAndWeights").innerHTML = `<b>Confusion Matrix (Out-of-Time Test, N = ${TEST_ROWS.length} data uji, Threshold = ${th.toFixed(2)}):</b>
-    <table>
-      <tr><th>Hasil Prediksi vs Aktual</th><th>Aktual Churn (1)</th><th>Aktual Loyal (0)</th></tr>
-      <tr><td><b>Prediksi Churn (1)</b></td>
-        <td class="lo">TP (True Positive) = ${tp}<br><small style="font-weight:normal">Benar terdeteksi churn</small></td>
-        <td class="med">FP (False Positive) = ${fp}<br><small style="font-weight:normal">Loyal dikira churn (boros voucher)</small></td></tr>
-      <tr><td><b>Prediksi Loyal (0)</b></td>
-        <td class="hi">FN (False Negative) = ${fn}<br><small style="font-weight:normal">Churn lolos tak terdeteksi</small></td>
-        <td class="lo">TN (True Negative) = ${tn}<br><small style="font-weight:normal">Benar terdeteksi loyal</small></td></tr>
-    </table>
-    <div style="margin-top:8px;font-weight:bold">Explainability (Bobot Fitur Model &mdash; <code>30d</code>=30 hari, <code>90d</code>=90 hari):</div>
-    <table><tr><th>Fitur</th><th>Bobot</th><th>Arah Pengaruh</th></tr>${wRows}</table>`;
+      const wRows = ML_COLS.map((c, i) => `<tr><td>${c}</td><td><b style="color:${LOG_MODEL.w[i] > 0 ? "#c53030" : "#276749"}">${LOG_MODEL.w[i].toFixed(3)}</b></td><td>${LOG_MODEL.w[i] > 0 ? "Menaikkan risiko churn" : "Menurunkan risiko churn"}</td></tr>`).join("");
+      $("cmAndWeights").innerHTML = `<b>Confusion Matrix (Out-of-Time Test, N=${TEST_ROWS.length}, th=${th}):</b><table><tr><th></th><th>Aktual Churn (1)</th><th>Aktual Loyal (0)</th></tr><tr><td><b>Prediksi Churn (1)</b></td><td class="lo">TP = ${tp}</td><td class="med">FP = ${fp}</td></tr><tr><td><b>Prediksi Loyal (0)</b></td><td class="hi">FN = ${fn}</td><td class="lo">TN = ${tn}</td></tr></table><div style="margin-top:8px;font-weight:bold">Explainability (Bobot Fitur Model):</div><table><tr><th>Fitur</th><th>Bobot</th><th>Arah Pengaruh</th></tr>${wRows}</table>`;
       return { tp, fp, tn, fn, acc, prec, rec, f1 };
-    }
-
-    function updateThresholdExplain(th) {
-      const pct = Math.round(th * 100);
-      let modeTxt;
-      if (th <= 0.35) {
-        modeTxt = `<b>Status Saat Ini (${th.toFixed(2)} / ${pct}% &mdash; Mode Jaring Lebar / Sensitif):</b> Semua pelanggan berpeluang churn &ge; ${pct}% langsung ditandai Churn (1). <b>Recall cenderung tinggi</b> (sedikit churn lolos / FN kecil), namun <b>Precision bisa turun</b> karena pelanggan loyal bisa ikut menerima voucher (FP naik).`;
-      } else if (th >= 0.65) {
-        modeTxt = `<b>Status Saat Ini (${th.toFixed(2)} / ${pct}% &mdash; Mode Ketat / Hemat Voucher):</b> Hanya pelanggan berpeluang churn &ge; ${pct}% yang ditandai Churn (1). <b>Precision cenderung tinggi</b> (voucher sangat tepat sasaran / FP kecil), namun <b>Recall bisa turun</b> karena pelanggan berisiko sedang berpotensi lolos (FN naik).`;
-      } else {
-        modeTxt = `<b>Status Saat Ini (${th.toFixed(2)} / ${pct}% &mdash; Mode Seimbang):</b> Menyeimbangkan ketepatan sasaran voucher (<i>Precision</i>) dan daya tangkap pelanggan churn (<i>Recall</i>). Geser ke <b>&le; 0.35</b> untuk jaring lebih lebar atau <b>&ge; 0.65</b> untuk seleksi lebih ketat.`;
-      }
-      $("thExplain").innerHTML = `<b>💡 Apa itu Decision Threshold (Ambang Batas Keputusan)?</b> Model Logistic Regression menghasilkan <b>peluang (probabilitas) churn 0%–100%</b>. Threshold menentukan batas vonis: peluang <b>&ge; ${pct}%</b> divonis <b>Churn (1)</b>, sedangkan <b>&lt; ${pct}%</b> dianggap <b>Loyal (0)</b>.<br>${modeTxt}`;
     }
 
     function onThresholdSlide() {
       const th = parseFloat($("thSlider").value);
-      $("thVal").textContent = `${th.toFixed(2)} (${Math.round(th * 100)}%)`;
-      updateThresholdExplain(th);
+      $("thVal").textContent = th.toFixed(2);
       if (LOG_MODEL && TEST_ROWS.length) renderLogisticEval(th);
-    }
-
-    // ============================================================
-    // 2. LINEAR REGRESSION (KONTINU: CLV & DURASI KIRIM)
-    // ============================================================
-    function solveLinearSystem(A, b) {
-      const n = b.length;
-      const M = A.map((row, i) => [...row, b[i]]);
-      for (let i = 0; i < n; i++) {
-        let maxR = i;
-        for (let k = i + 1; k < n; k++) if (Math.abs(M[k][i]) > Math.abs(M[maxR][i])) maxR = k;
-        [M[i], M[maxR]] = [M[maxR], M[i]];
-        const piv = M[i][i] || 1e-9;
-        for (let j = i; j <= n; j++) M[i][j] /= piv;
-        for (let k = 0; k < n; k++) {
-          if (k === i) continue;
-          const f = M[k][i];
-          for (let j = i; j <= n; j++) M[k][j] -= f * M[i][j];
-        }
-      }
-      return M.map(row => row[n]);
-    }
-
-    function fitOLS(vectors, y, ridge = 1e-3) {
-      const p = vectors[0].length + 1; // bias + features
-      const X = vectors.map(v => [1, ...v]);
-      const XtX = Array.from({ length: p }, () => new Array(p).fill(0));
-      const Xty = new Array(p).fill(0);
-      for (let i = 0; i < X.length; i++) {
-        for (let r = 0; r < p; r++) {
-          Xty[r] += X[i][r] * y[i];
-          for (let c = 0; c < p; c++) XtX[r][c] += X[i][r] * X[i][c];
-        }
-      }
-      for (let r = 1; r < p; r++) XtX[r][r] += ridge; // stabilize weights, leave bias unpenalized
-      const theta = solveLinearSystem(XtX, Xty);
-      return { bias: theta[0], weights: theta.slice(1) };
-    }
-
-    async function runLinearReg() {
-      try {
-        const mode = $("linTarget").value;
-        const cfg = mode === "clv" ? {
-          labelCol: "clv_12m_aktual",
-          cols: ["total_belanja_30d", "frekuensi_transaksi_90d", "hari_sejak_transaksi_terakhir", "rasio_diskon_90d"],
-          modelId: "model_prediksi_clv",
-          predCol: "ml_predictions_clv",
-          unitName: "CLV 12 Bulan (Juta Rp)",
-          scaleDiv: 1e6,
-          fmt: v => fmtRp(v),
-          tierFn: v => v >= 100e6 ? ["HIGH_VALUE", "lo"] : v >= 35e6 ? ["MID_VALUE", "med"] : ["LOW_VALUE", "hi"]
-        } : {
-          labelCol: "durasi_kirim_aktual_hari",
-          cols: ["jarak_gudang_km", "berat_paket_kg", "jumlah_item_order", "is_luar_jawa"],
-          modelId: "model_prediksi_durasi_kirim",
-          predCol: "ml_predictions_durasi_kirim",
-          unitName: "Durasi Kirim (Hari)",
-          scaleDiv: 1,
-          fmt: v => Number(v).toFixed(2) + " hari",
-          tierFn: v => v <= 2.5 ? ["EXPRESS", "lo"] : v <= 5.0 ? ["REGULER", "med"] : ["EKSPEDISI", "hi"]
-        };
-
-        const valid = OFFLINE_ROWS.filter(r => r[cfg.labelCol] != null && !Number.isNaN(Number(r[cfg.labelCol])));
-        if (valid.length < 8) throw new Error(`Field ${cfg.labelCol} belum tersedia! Klik '1. Suntik Dataset Lengkap' terlebih dahulu.`);
-
-        const sorted = [...valid].sort((a, b) => String(a.feature_timestamp).localeCompare(String(b.feature_timestamp)));
-        const splitIdx = Math.max(6, Math.floor(sorted.length * 0.7));
-        const trainRows = sorted.slice(0, splitIdx);
-        const testRows = sorted.slice(splitIdx);
-
-        const { stats, vectors } = standardize(trainRows, cfg.cols);
-        const yTrain = trainRows.map(r => Number(r[cfg.labelCol]));
-        const { bias, weights } = fitOLS(vectors, yTrain);
-
-        const predict = row => {
-          const val = cfg.cols.reduce((s, c, j) => s + (((Number(row[c]) || 0) - stats[c].mean) / stats[c].std) * weights[j], bias);
-          return Math.max(0, val);
-        };
-
-        // Evaluasi pada Out-of-Time Test Set
-        const yTest = testRows.map(r => Number(r[cfg.labelCol]));
-        const yPredTest = testRows.map(predict);
-        const yMean = yTest.reduce((a, b) => a + b, 0) / yTest.length;
-        const ssRes = yTest.reduce((s, a, i) => s + (a - yPredTest[i]) ** 2, 0);
-        const ssTot = yTest.reduce((s, a) => s + (a - yMean) ** 2, 0) || 1;
-        const r2 = Number((1 - ssRes / ssTot).toFixed(3));
-        const mae = yTest.reduce((s, a, i) => s + Math.abs(a - yPredTest[i]), 0) / yTest.length;
-        const rmse = Math.sqrt(ssRes / yTest.length);
-        const mape = (yTest.reduce((s, a, i) => s + (a ? Math.abs(a - yPredTest[i]) / Math.abs(a) : 0), 0) / yTest.length) * 100;
-
-        $("linR2").textContent = r2.toFixed(3);
-        $("linMae").textContent = cfg.fmt(mae);
-        $("linRmse").textContent = cfg.fmt(rmse);
-        $("linMape").textContent = mape.toFixed(1) + "%";
-
-        // Commit ke Firestore: _ml_models_registry & koleksi prediksi
-        const P = pid(), now = new Date().toISOString();
-        const rawSlopes = Object.fromEntries(cfg.cols.map((c, i) => [c, Number((weights[i] / stats[c].std).toFixed(4))]));
-        const writes = [upd(P, "_ml_models_registry", cfg.modelId, {
-          model_type: "LINEAR_REG", target_col: cfg.labelCol, features: cfg.cols.join(", "),
-          train_rows: trainRows.length, test_rows: testRows.length,
-          r2_score: r2, mae: Number(mae.toFixed(2)), rmse: Number(rmse.toFixed(2)), mape_pct: Number(mape.toFixed(2)),
-          std_weights_json: JSON.stringify(Object.fromEntries(cfg.cols.map((c, i) => [c, Number(weights[i].toFixed(2))]))),
-          raw_slopes_json: JSON.stringify(rawSlopes), intercept_std: Number(bias.toFixed(2)), trained_at: now
-        })];
-
-        const preds = ONLINE_ROWS.map(r => {
-          const pred = Number(predict(r).toFixed(mode === "clv" ? 0 : 2));
-          const actual = Number(r[cfg.labelCol]) || 0;
-          const [tier, cls] = cfg.tierFn(pred);
-          const doc = mode === "clv"
-            ? { id_pelanggan_nk: r.id_pelanggan_nk, clv_aktual: actual, predicted_clv_12m: pred, selisih_error: Math.round(pred - actual), nilai_tier: tier, predicted_at: now }
-            : { id_pelanggan_nk: r.id_pelanggan_nk, jarak_gudang_km: Number(r.jarak_gudang_km) || 0, durasi_aktual_hari: actual, predicted_durasi_hari: pred, selisih_hari: Number((pred - actual).toFixed(2)), sla_tier: tier, predicted_at: now };
-          writes.push(upd(P, cfg.predCol, r.id_pelanggan_nk, doc));
-          return { id: r.id_pelanggan_nk, actual, pred, err: pred - actual, tier, cls };
-        }).sort((a, b) => b.pred - a.pred);
-        await commit(writes);
-
-        // Explainability table
-        const wRows = cfg.cols.map((c, i) => {
-          const slope = weights[i] / stats[c].std;
-          const dir = weights[i] >= 0 ? "Menaikkan prediksi" : "Menurunkan prediksi";
-          const slopeTxt = mode === "clv" ? slope.toFixed(2) : slope.toFixed(4);
-          return `<tr><td><code>${c}</code></td><td class="num"><b style="color:${weights[i] >= 0 ? "#276749" : "#c53030"}">${weights[i].toFixed(2)}</b></td><td class="num">${slopeTxt}</td><td>${dir}</td></tr>`;
-        }).join("");
-        $("linWeights").innerHTML = `<b>Explainability (Koefisien Regresi &mdash; ${mode === "clv" ? "CLV / Customer Lifetime Value" : "Durasi Kirim"}):</b><table><tr><th>Fitur</th><th>Bobot Terstandardisasi (&beta;)</th><th>Slope Asli (per 1 satuan)</th><th>Pengaruh</th></tr>${wRows}</table><div style="margin-top:8px;font-size:12px;color:#4a5568"><b>Intercept (Nilai Dasar / Baseline):</b> ${cfg.fmt(bias)} &bull; Data Latih (Train) = ${trainRows.length}, Data Uji Out-of-Time (Test) = ${testRows.length}.</div>`;
-
-        // Prediction table
-        $("linPredTbl").innerHTML = `<table><tr><th>Pelanggan</th><th>Aktual</th><th>Prediksi Model</th><th>Selisih (Error)</th><th>Kategori Bisnis</th></tr>${preds.map(p => `<tr><td><b>${esc(p.id)}</b></td><td class="num">${cfg.fmt(p.actual)}</td><td class="num"><b>${cfg.fmt(p.pred)}</b></td><td class="num">${p.err >= 0 ? "+" : ""}${cfg.fmt(p.err)}</td><td class="${p.cls}">${p.tier}</td></tr>`).join("")}</table>`;
-
-        // Chart.js: Aktual vs Prediksi + garis ideal y = x
-        const trainPts = trainRows.map(r => ({ x: Number(r[cfg.labelCol]) / cfg.scaleDiv, y: predict(r) / cfg.scaleDiv }));
-        const testPts = testRows.map((r, i) => ({ x: yTest[i] / cfg.scaleDiv, y: yPredTest[i] / cfg.scaleDiv }));
-        const maxVal = Math.max(...trainPts.map(p => Math.max(p.x, p.y)), ...testPts.map(p => Math.max(p.x, p.y))) * 1.08;
-        if (CHART_LIN) CHART_LIN.destroy();
-        CHART_LIN = new Chart($("linChart"), {
-          type: "scatter",
-          data: {
-            datasets: [
-              { label: "Data Latih (Sep)", data: trainPts, backgroundColor: "rgba(2,132,199,.7)", pointRadius: 6 },
-              { label: "Data Uji Out-of-Time (Okt)", data: testPts, backgroundColor: "#38a169", pointRadius: 8, pointStyle: "rectRot" },
-              { label: "Garis Ideal (Aktual = Prediksi)", type: "line", data: [{ x: 0, y: 0 }, { x: maxVal, y: maxVal }], borderColor: "#a0aec0", borderDash: [6, 4], pointRadius: 0, fill: false }
-            ]
-          },
-          options: {
-            responsive: true, maintainAspectRatio: false,
-            scales: {
-              x: { beginAtZero: true, title: { display: true, text: `Nilai Aktual — ${cfg.unitName}` } },
-              y: { beginAtZero: true, title: { display: true, text: `Prediksi Model — ${cfg.unitName}` } }
-            }
-          }
-        });
-
-        SQL_BY_TAB.lin = `-- 2. LINEAR REGRESSION (Prediksi Nilai Kontinu: ${cfg.labelCol})\nCREATE OR REPLACE MODEL \`${P}.${cfg.modelId}\`\nOPTIONS(model_type='LINEAR_REG', input_label_cols=['${cfg.labelCol}']) AS\nSELECT ${cfg.labelCol}, ${cfg.cols.join(", ")}\nFROM \`${P}.feature_offline_customer_stats\` WHERE feature_timestamp <= '2026-09-30';\n\nSELECT * FROM ML.EVALUATE(MODEL \`${P}.${cfg.modelId}\`,\n  (SELECT * FROM \`${P}.feature_offline_customer_stats\` WHERE feature_timestamp > '2026-09-30'));\n\nSELECT id_pelanggan_nk, predicted_${cfg.labelCol}\nFROM ML.PREDICT(MODEL \`${P}.${cfg.modelId}\`, TABLE \`${P}.feature_online_customer_latest\`);`;
-        $("bqSql").textContent = SQL_BY_TAB.lin;
-        markDone("lin", `R² ${r2.toFixed(2)} ✓`);
-        log(`2. LINEAR REGRESSION (${mode.toUpperCase()}) OK: R²=${r2}, MAPE=${mape.toFixed(1)}%. Disimpan ke _ml_models_registry/${cfg.modelId} & ${preds.length} baris ke ${cfg.predCol}.`);
-      } catch (e) { log("ERROR Linear Reg: " + e.message); }
-    }
-
-    // ============================================================
-    // 3. K-MEANS CLUSTERING (SEGMENTASI RFM)
-    // ============================================================
-    async function runKMeans() {
-      try {
-        if (ONLINE_ROWS.length < 4) throw new Error("Data pelanggan < 4! Klik Suntik Dataset Lengkap terlebih dahulu.");
-        const k = parseInt($("kSel").value, 10), P = pid();
-        const cols = ["hari_sejak_transaksi_terakhir", "frekuensi_transaksi_90d", "total_belanja_30d"];
-        const { stats, vectors } = standardize(ONLINE_ROWS, cols);
-        const order = ONLINE_ROWS.map((r, i) => ({ i, v: Number(r.total_belanja_30d) || 0 })).sort((a, b) => a.v - b.v);
-        let centroids = Array.from({ length: k }, (_, c) => [...vectors[order[Math.floor(((c + 0.5) * order.length) / k)].i]]);
-        let labels = new Array(vectors.length).fill(0);
-        const dist2 = (a, b) => a.reduce((s, v, j) => s + (v - b[j]) ** 2, 0);
-
-        for (let it = 0; it < 30; it++) {
-          labels = vectors.map(v => centroids.reduce((best, c, i) => dist2(v, c) < dist2(v, centroids[best]) ? i : best, 0));
-          centroids = centroids.map((oldC, ci) => {
-            const mem = vectors.filter((_, idx) => labels[idx] === ci);
-            return mem.length ? cols.map((_, j) => mem.reduce((s, m) => s + m[j], 0) / mem.length) : oldC;
-          });
-        }
-        const sse = Number(vectors.reduce((s, v, i) => s + dist2(v, centroids[labels[i]]), 0).toFixed(3));
-        $("sseBadge").textContent = `SSE (Sum of Squared Errors) / Inertia (K=${k}): ${sse}`;
-
-        const profs = Array.from({ length: k }, (_, ci) => {
-          const m = ONLINE_ROWS.filter((_, idx) => labels[idx] === ci);
-          const avg = f => m.length ? m.reduce((s, r) => s + (Number(r[f]) || 0), 0) / m.length : 0;
-          return { ci, count: m.length, avgRec: Math.round(avg("hari_sejak_transaksi_terakhir")), avgFreq: Number(avg("frekuensi_transaksi_90d").toFixed(1)), avgSpend: Math.round(avg("total_belanja_30d")) };
-        }).sort((a, b) => b.avgSpend - a.avgSpend);
-
-        const segNames = k === 3 ? ["VIP Champions", "Loyal Regulars", "At-Risk / Dormant"] : ["VIP Champions", "Loyal Growing", "Occasional Buyers", "At-Risk / Dormant"];
-        const segAction = k === 3 ? ["Program Loyalitas Eksklusif", "Cross-Sell & Bundling", "Voucher Retensi Segera"] : ["VIP Concierge", "Upsell Paket", "Promo Flash Sale", "Win-Back Campaign"];
-        const nameMap = {};
-        profs.forEach((p, rank) => { p.segmen = segNames[rank]; p.aksi = segAction[rank]; nameMap[p.ci] = segNames[rank]; });
-
-        const now = new Date().toISOString();
-        const writes = [upd(P, "_ml_models_registry", "model_segmentasi_rfm", {
-          model_type: "KMEANS", num_clusters: k, features: cols.join(", "), sse_inertia: sse,
-          centroids_json: JSON.stringify(centroids), scaler_json: JSON.stringify(stats), trained_at: now
-        })];
-        ONLINE_ROWS.forEach((r, idx) => {
-          writes.push(upd(P, "ml_clusters_rfm", r.id_pelanggan_nk, {
-            id_pelanggan_nk: r.id_pelanggan_nk, cluster_id: labels[idx] + 1, nama_segmen: nameMap[labels[idx]],
-            hari_sejak_transaksi_terakhir: Number(r.hari_sejak_transaksi_terakhir) || 0,
-            frekuensi_transaksi_90d: Number(r.frekuensi_transaksi_90d) || 0,
-            total_belanja_30d: Number(r.total_belanja_30d) || 0, predicted_at: now
-          }));
-        });
-        await commit(writes);
-
-        $("clusterProf").innerHTML = `<table><tr><th>Segmen Bisnis</th><th>Jumlah</th><th>Rata-rata Recency (Hari)</th><th>Rata-rata Frekuensi (90h)</th><th>Rata-rata Belanja (30h)</th><th>Rekomendasi Aksi</th></tr>${profs.map(p => `<tr><td><b>${p.segmen}</b></td><td>${p.count} org</td><td>${p.avgRec} hari</td><td>${p.avgFreq} kali</td><td class="num">${fmtRp(p.avgSpend)}</td><td>${p.aksi}</td></tr>`).join("")}</table>`;
-        const palette = ["#0284c7", "#38a169", "#e53e3e", "#dd6b20"];
-        if (SCATTER_KM) SCATTER_KM.destroy();
-        SCATTER_KM = new Chart($("clusterChart"), {
-          type: "scatter",
-          data: {
-            datasets: profs.map((p, rank) => ({
-              label: p.segmen, backgroundColor: palette[rank % palette.length], pointRadius: 7,
-              data: ONLINE_ROWS.filter((_, i) => labels[i] === p.ci).map(r => ({ x: Number(r.hari_sejak_transaksi_terakhir) || 0, y: (Number(r.total_belanja_30d) || 0) / 1e6 }))
-            }))
-          },
-          options: { responsive: true, maintainAspectRatio: false, scales: { x: { title: { display: true, text: "Recency (Hari Sejak Transaksi Terakhir)" } }, y: { beginAtZero: true, title: { display: true, text: "Total Belanja 30 Hari (Juta Rp)" } } } }
-        });
-
-        SQL_BY_TAB.km = `-- 3. K-MEANS CLUSTERING (Segmentasi RFM Unsupervised)\nCREATE OR REPLACE MODEL \`${P}.model_segmentasi_rfm\`\nOPTIONS(model_type='KMEANS', num_clusters=${k}, standardize_features=TRUE) AS\nSELECT hari_sejak_transaksi_terakhir, frekuensi_transaksi_90d, total_belanja_30d\nFROM \`${P}.feature_online_customer_latest\`;\n\nSELECT CENTROID_ID, id_pelanggan_nk, total_belanja_30d\nFROM ML.PREDICT(MODEL \`${P}.model_segmentasi_rfm\`, TABLE \`${P}.feature_online_customer_latest\`);`;
-        $("bqSql").textContent = SQL_BY_TAB.km;
-        markDone("km", `K=${k} ✓`);
-        log(`3. K-MEANS OK (K=${k}, SSE=${sse}): Artefak disimpan ke _ml_models_registry & ${ONLINE_ROWS.length} segmen ke ml_clusters_rfm.`);
-      } catch (e) { log("ERROR K-Means: " + e.message); }
-    }
-
-    // ============================================================
-    // 4. ARIMA-PLUS (TIME-SERIES OMSET & KEBUTUHAN STOK GUDANG)
-    // ============================================================
-    function fitArimaDecomp(rows, valKey) {
-      const n = rows.length;
-      const y = rows.map(r => Number(r[valKey]) || 0);
-      // 1. Linear trend y = a + b*t
-      const tMean = (n - 1) / 2;
-      const yMean = y.reduce((s, v) => s + v, 0) / n;
-      let num = 0, den = 0;
-      for (let t = 0; t < n; t++) { num += (t - tMean) * (y[t] - yMean); den += (t - tMean) ** 2; }
-      const slope = den ? num / den : 0;
-      const intercept = yMean - slope * tMean;
-
-      // 2. Weekly seasonality (day of week 0..6) on detrended series
-      const dowSum = new Array(7).fill(0), dowCnt = new Array(7).fill(0);
-      const detrend = y.map((v, t) => v - (intercept + slope * t));
-      rows.forEach((r, t) => { const d = Number(r.hari_ke); dowSum[d] += detrend[t]; dowCnt[d]++; });
-      const rawSeason = dowSum.map((s, d) => dowCnt[d] ? s / dowCnt[d] : 0);
-      const sMean = rawSeason.reduce((a, b) => a + b, 0) / 7;
-      const seasonal = rawSeason.map(v => v - sMean);
-
-      // 3. Payday effect (tanggal 25-28)
-      let paySum = 0, payCnt = 0, nonSum = 0, nonCnt = 0;
-      const afterSeason = detrend.map((v, t) => v - seasonal[Number(rows[t].hari_ke)]);
-      rows.forEach((r, t) => {
-        if (Number(r.is_payday) === 1) { paySum += afterSeason[t]; payCnt++; }
-        else { nonSum += afterSeason[t]; nonCnt++; }
-      });
-      const paydayEffect = (payCnt ? paySum / payCnt : 0) - (nonCnt ? nonSum / nonCnt : 0);
-
-      // 4. AR(1) on remaining residuals
-      const resid = afterSeason.map((v, t) => v - (Number(rows[t].is_payday) === 1 ? paydayEffect : 0));
-      let rNum = 0, rDen = 0;
-      for (let t = 1; t < n; t++) { rNum += resid[t] * resid[t - 1]; rDen += resid[t - 1] ** 2; }
-      const phi = Math.max(-0.8, Math.min(0.8, rDen ? rNum / rDen : 0));
-      const innov = [];
-      for (let t = 1; t < n; t++) innov.push(resid[t] - phi * resid[t - 1]);
-      const sigma = Math.sqrt(innov.reduce((s, e) => s + e * e, 0) / Math.max(1, innov.length));
-      const lastResid = resid[n - 1] || 0;
-
-      return {
-        n, intercept, slope, seasonal, paydayEffect, phi, sigma, lastResid,
-        forecastStep: (h, dow, isPayday) => {
-          const t = n - 1 + h;
-          const point = Math.max(0, intercept + slope * t + seasonal[dow] + (isPayday ? paydayEffect : 0) + Math.pow(phi, h) * lastResid);
-          const halfCi = 1.96 * sigma * Math.sqrt(1 + 0.08 * (h - 1));
-          return { point, lower: Math.max(0, point - halfCi), upper: point + halfCi };
-        }
-      };
-    }
-
-    async function runArimaPlus() {
-      try {
-        if (TS_ROWS.length < 28) throw new Error("Data Time-Series < 28 hari! Klik '1. Suntik Dataset Lengkap' terlebih dahulu.");
-        const horizon = parseInt($("arHorizon").value, 10);
-        const safety = parseFloat($("arSafety").value);
-        const sorted = [...TS_ROWS].sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
-
-        // 1. Backtest Out-of-Time (14 hari terakhir sebagai hold-out)
-        const hold = 14;
-        const btTrain = sorted.slice(0, sorted.length - hold);
-        const btTest = sorted.slice(sorted.length - hold);
-        const btModel = fitArimaDecomp(btTrain, "omset_harian");
-        let absPctErr = 0, sqErr = 0;
-        btTest.forEach((r, idx) => {
-          const f = btModel.forecastStep(idx + 1, Number(r.hari_ke), Number(r.is_payday)).point;
-          const act = Number(r.omset_harian) || 1;
-          absPctErr += Math.abs(act - f) / act;
-          sqErr += (act - f) ** 2;
-        });
-        const mape = Number(((absPctErr / btTest.length) * 100).toFixed(2));
-        const rmse = Math.round(Math.sqrt(sqErr / btTest.length));
-
-        // 2. Final Production Model pada seluruh 60 hari untuk Omset & Unit Gudang
-        const revModel = fitArimaDecomp(sorted, "omset_harian");
-        const unitModel = fitArimaDecomp(sorted, "unit_terjual");
-        const lastDate = new Date(sorted[sorted.length - 1].tanggal + "T00:00:00Z");
-
-        const forecasts = [];
-        let totRev = 0, totUnit = 0, totStok = 0;
-        const P = pid(), now = new Date().toISOString();
-        const writes = [upd(P, "_ml_models_registry", "model_forecast_omset_arima", {
-          model_type: "ARIMA_PLUS", train_days: sorted.length, backtest_days: hold,
-          horizon_days: horizon, safety_stock_pct: Math.round(safety * 100),
-          mape_pct: mape, rmse_omset: rmse, trend_slope_per_day: Math.round(revModel.slope),
-          ar1_phi: Number(revModel.phi.toFixed(3)), payday_uplift: Math.round(revModel.paydayEffect),
-          seasonal_json: JSON.stringify(Object.fromEntries(DAY_NAMES.map((d, i) => [d, Math.round(revModel.seasonal[i])]))),
-          trained_at: now
-        })];
-
-        for (let h = 1; h <= horizon; h++) {
-          const dt = new Date(lastDate.getTime() + h * 86400000);
-          const iso = dt.toISOString().slice(0, 10);
-          const dow = dt.getUTCDay();
-          const dom = dt.getUTCDate();
-          const isPayday = (dom >= 25 && dom <= 28) ? 1 : 0;
-          const rf = revModel.forecastStep(h, dow, isPayday);
-          const uf = unitModel.forecastStep(h, dow, isPayday);
-          const fOmset = Math.round(rf.point);
-          const fLow = Math.round(rf.lower);
-          const fHigh = Math.round(rf.upper);
-          const fUnit = Math.max(1, Math.round(uf.point));
-          const recStok = Math.ceil(fUnit * (1 + safety));
-          totRev += fOmset; totUnit += fUnit; totStok += recStok;
-          forecasts.push({ tanggal: iso, hari: DAY_NAMES[dow], isPayday, fOmset, fLow, fHigh, fUnit, recStok });
-          writes.push(upd(P, "ml_forecast_omset_30d", iso, {
-            tanggal: iso, nama_hari: DAY_NAMES[dow], is_payday: isPayday,
-            forecast_omset: fOmset, ci_lower_95: fLow, ci_upper_95: fHigh,
-            forecast_unit: fUnit, rekomendasi_stok_unit: recStok,
-            horizon_hari: horizon, predicted_at: now
-          }));
-        }
-        await commit(writes);
-
-        // Update KPI Cards
-        $("arMape").textContent = mape.toFixed(2) + "%";
-        $("arRmse").textContent = fmtRp(rmse);
-        $("arTotRev").textContent = "Rp" + (totRev / 1e6).toFixed(1) + " Jt";
-        $("arTotRevSub").textContent = `Total ${horizon} hari ke depan`;
-        $("arTotStok").textContent = totStok.toLocaleString("id-ID") + " unit";
-        $("arTotStokSub").textContent = `Base ${totUnit.toLocaleString("id-ID")} + ${Math.round(safety * 100)}% safety stock`;
-
-        // Render Chart.js (Historis + Proyeksi + 95% CI Band)
-        const histLabels = sorted.map(r => r.tanggal.slice(5));
-        const futLabels = forecasts.map(f => f.tanggal.slice(5));
-        const allLabels = [...histLabels, ...futLabels];
-        const padNull = n => new Array(n).fill(null);
-        const lastHistVal = (Number(sorted[sorted.length - 1].omset_harian) || 0) / 1e6;
-
-        if (CHART_AR) CHART_AR.destroy();
-        CHART_AR = new Chart($("arChart"), {
-          type: "line",
-          data: {
-            labels: allLabels,
-            datasets: [
-              {
-                label: "Aktual Historis (60 Hari)",
-                data: [...sorted.map(r => (Number(r.omset_harian) || 0) / 1e6), ...padNull(horizon)],
-                borderColor: "#0284c7", backgroundColor: "#0284c7", borderWidth: 2, pointRadius: 1.5, tension: 0.2
-              },
-              {
-                label: "Batas Atas CI 95%",
-                data: [...padNull(sorted.length - 1), lastHistVal, ...forecasts.map(f => f.fHigh / 1e6)],
-                borderColor: "rgba(128,90,213,0.35)", borderDash: [4, 4], borderWidth: 1, pointRadius: 0, fill: false
-              },
-              {
-                label: `Proyeksi ARIMA-Plus (${horizon} Hari)`,
-                data: [...padNull(sorted.length - 1), lastHistVal, ...forecasts.map(f => f.fOmset / 1e6)],
-                borderColor: "#805ad5", backgroundColor: "rgba(128,90,213,0.12)", borderWidth: 2.5, pointRadius: 2.5, tension: 0.2, fill: "-1"
-              },
-              {
-                label: "Batas Bawah CI 95%",
-                data: [...padNull(sorted.length - 1), lastHistVal, ...forecasts.map(f => f.fLow / 1e6)],
-                borderColor: "rgba(128,90,213,0.35)", backgroundColor: "rgba(128,90,213,0.12)", borderDash: [4, 4], borderWidth: 1, pointRadius: 0, fill: "-1"
-              }
-            ]
-          },
-          options: {
-            responsive: true, maintainAspectRatio: false,
-            interaction: { mode: "index", intersect: false },
-            scales: {
-              x: { title: { display: true, text: "Tanggal (MM-DD)" }, ticks: { maxTicksLimit: 15 } },
-              y: { beginAtZero: false, title: { display: true, text: "Omset Harian (Juta Rp)" } }
-            }
-          }
-        });
-
-        // Render Dekomposisi Pola & Tabel Forecast Harian
-        const sRows = DAY_NAMES.map((d, i) => {
-          const val = revModel.seasonal[i];
-          return `<tr><td><b>${d}</b></td><td class="num" style="color:${val >= 0 ? "#22543d" : "#9b2c2c"}"><b>${val >= 0 ? "+" : ""}${fmtRp(val)}</b></td><td>${val >= 1000000 ? "Puncak Akhir Pekan" : val <= -800000 ? "Hari Sepi (Cocok Promo)" : "Normal"}</td></tr>`;
-        }).join("");
-        $("arDecomp").innerHTML = `<b>Dekomposisi Komponen Time-Series (ARIMA-Plus):</b><table><tr><th>Komponen</th><th>Nilai Estimasi</th></tr><tr><td>Tren Pertumbuhan Harian</td><td class="num"><b>${revModel.slope >= 0 ? "+" : ""}${fmtRp(revModel.slope)} / hari</b></td></tr><tr><td>Efek Tanggal Gajian (25–28)</td><td class="num"><b>+${fmtRp(revModel.paydayEffect)}</b></td></tr><tr><td>Koefisien AR(1) / AutoRegressive Orde-1 (&phi;)</td><td class="num">${revModel.phi.toFixed(3)}</td></tr></table><div style="margin-top:8px;font-weight:bold">Indeks Musiman Mingguan:</div><table><tr><th>Hari</th><th>Efek Musiman</th><th>Insight Bisnis</th></tr>${sRows}</table>`;
-
-        $("arTbl").innerHTML = `<table><tr><th>Tanggal</th><th>Hari</th><th>Proyeksi Omset</th><th>CI 95% (Rentang Kepercayaan Min–Max)</th><th>Estimasi Unit</th><th>Stok Gudang (+${Math.round(safety * 100)}% Safety Stock)</th></tr>${forecasts.map(f => `<tr class="${f.isPayday ? "med" : ""}"><td><b>${f.tanggal}</b>${f.isPayday ? " ⭐" : ""}</td><td>${f.hari}</td><td class="num"><b>${fmtRp(f.fOmset)}</b></td><td class="num" style="font-size:11px;color:#4a5568">${fmtRp(f.fLow)} – ${fmtRp(f.fHigh)}</td><td class="num">${f.fUnit}</td><td class="num lo">${f.recStok} unit</td></tr>`).join("")}</table>`;
-
-        SQL_BY_TAB.ar = `-- 4. ARIMA-PLUS (Time-Series Forecasting Omset & Kebutuhan Stok)\nCREATE OR REPLACE MODEL \`${P}.model_forecast_omset_arima\`\nOPTIONS(\n  model_type='ARIMA_PLUS',\n  time_series_timestamp_col='tanggal',\n  time_series_data_col='omset_harian',\n  auto_arima=TRUE,\n  holiday_region='ID'\n) AS\nSELECT PARSE_DATE('%Y-%m-%d', tanggal) AS tanggal, omset_harian\nFROM \`${P}.feature_timeseries_daily_sales\`;\n\nSELECT * FROM ML.FORECAST(\n  MODEL \`${P}.model_forecast_omset_arima\`,\n  STRUCT(${horizon} AS horizon, 0.95 AS confidence_level)\n);`;
-        $("bqSql").textContent = SQL_BY_TAB.ar;
-        markDone("ar", `MAPE ${mape.toFixed(1)}% ✓`);
-        log(`4. ARIMA-PLUS OK: Backtest 14h MAPE=${mape}%, Horizon=${horizon}h, Total Proyeksi=${fmtRp(totRev)}, Stok=${totStok} unit. Disimpan ke _ml_models_registry & ml_forecast_omset_30d.`);
-      } catch (e) { log("ERROR ARIMA-Plus: " + e.message); }
     }
 
     async function inspectCol() {
       try {
         const c = $("colSel").value, rows = await listAll(c);
-        if (!rows.length) { $("inspOut").innerHTML = "<i>Koleksi kosong. Jalankan Seed atau latih model terkait terlebih dahulu.</i>"; return; }
+        if (!rows.length) { $("inspOut").innerHTML = "<i>Koleksi kosong.</i>"; return; }
         const cols = [...new Set(rows.flatMap(r => Object.keys(r)))];
         $("inspOut").innerHTML = `<table><tr>${cols.map(k => `<th>${esc(k)}</th>`).join("")}</tr>${rows.map(r => `<tr>${cols.map(k => `<td>${esc(r[k])}</td>`).join("")}</tr>`).join("")}</table>`;
-        markFlowStep("fp-insp");
       } catch (e) { log("ERROR Inspektor: " + e.message); }
     }
   </script>
