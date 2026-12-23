@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Firebase Hybrid Vector Search &amp; Enterprise Mini-RAG (Retrieval-Augmented Generation) - S1 SI Unipdu</title>
+<style>
+
+:root{color-scheme:light;--bg:#f3f6fc;--surface:#fff;--ink:#172033;--muted:#667085;--line:#e5eaf3;--shadow:0 12px 32px rgba(23,32,51,.07);--blue:#3157d5}
+*{box-sizing:border-box;font-family:Inter,"Segoe UI",Tahoma,sans-serif}
+html{scroll-behavior:smooth}
+body{margin:0;padding:26px 18px 48px;color:var(--ink);background:radial-gradient(circle at 8% 2%,rgba(91,120,235,.10),transparent 27rem),radial-gradient(circle at 92% 8%,rgba(17,185,165,.08),transparent 24rem),var(--bg);font-size:14px;line-height:1.58}
+.c{max-width:1360px;margin:0 auto 19px;padding:25px;background:var(--surface);border:1px solid rgba(226,232,242,.95);border-radius:19px;box-shadow:var(--shadow)}
+.c:first-of-type{position:relative;overflow:hidden;color:#eef3ff;background:linear-gradient(125deg,#111c3b 0%,#172b55 54%,#243e79 100%);border-color:rgba(255,255,255,.12);box-shadow:0 22px 55px rgba(20,34,73,.20)}
+.c:first-of-type:after{content:"";position:absolute;right:-120px;top:-180px;width:340px;height:340px;border-radius:50%;background:rgba(117,145,255,.15);pointer-events:none}
+.c:first-of-type>*{position:relative;z-index:1}
+h1{max-width:1050px;margin:0 0 9px;color:#fff;font-size:clamp(23px,3vw,32px);font-weight:850;letter-spacing:-.04em;line-height:1.2}
+.sub{color:#d0dcf7!important;font-size:13px;line-height:1.65}
+h2{display:flex;align-items:center;gap:10px;margin:0 0 17px;padding:0 0 13px;color:#1e3265;border-bottom:1px solid var(--line);font-size:18px;font-weight:780;letter-spacing:-.025em;line-height:1.35}
+h2:before{content:"";width:5px;height:24px;flex:0 0 5px;border-radius:8px;background:linear-gradient(180deg,#5274ec,#17b6a4)}
+h3{color:#263b70}p{line-height:1.65}
+code{padding:2px 6px;color:#304ca9;background:#eef2ff;border:1px solid #e0e7ff;border-radius:6px;font:.9em Consolas,monospace}
+.c:first-of-type code{color:#e1eaff;background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.14)}
+.row{display:flex;gap:11px;flex-wrap:wrap;align-items:end}.row>div{min-width:0}
+label{display:block;margin:0 0 6px;color:#344466;font-size:12px;font-weight:750;letter-spacing:.015em}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;min-height:40px;padding:9px 12px;color:#1f2a44;background:#fbfcff;border:1px solid #d8e0ee;border-radius:10px;outline:none;font:13px Consolas,monospace;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+input:hover,select:hover,textarea:hover{border-color:#aebde0}input:focus,select:focus,textarea:focus{background:#fff;border-color:#6682e8;box-shadow:0 0 0 4px rgba(80,112,220,.12)}
+textarea{min-height:100px;line-height:1.55;resize:vertical}input[type=checkbox]{accent-color:#3157d5;width:16px;height:16px}
+button{display:inline-flex;justify-content:center;align-items:center;gap:7px;cursor:pointer;min-height:40px;padding:10px 15px;color:#fff;border:1px solid transparent;border-radius:10px;font-size:12px;font-weight:760;letter-spacing:.005em;box-shadow:0 4px 10px rgba(23,32,51,.09);transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+button:hover{filter:brightness(1.05);transform:translateY(-1px);box-shadow:0 7px 16px rgba(23,32,51,.14)}button:active{transform:translateY(0);box-shadow:0 2px 5px rgba(23,32,51,.1)}button:focus-visible{outline:3px solid rgba(80,112,220,.35);outline-offset:3px}
+.b1{background:linear-gradient(135deg,#3971e8,#3157d5)}.b2{background:linear-gradient(135deg,#13a878,#07865f)}.b3{background:linear-gradient(135deg,#8961e9,#7043cb)}.b4{background:linear-gradient(135deg,#f19a43,#dd6b20)}.b5{background:linear-gradient(135deg,#ed626b,#cf3d4e)}.b6{background:linear-gradient(135deg,#64748b,#475569)}
+.story-box{margin-top:15px;padding:16px 18px;color:#dce6ff;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.14);border-left:4px solid #59c7c0;border-radius:14px;font-size:13px;line-height:1.7;backdrop-filter:blur(8px)}.story-box b{color:#fff}
+.flow-pills{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;font-size:11px}.flow-step{padding:6px 10px;color:#e8efff;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:999px;font-weight:700;transition:all .15s}.flow-step.done{color:#d5ffea;background:rgba(24,168,113,.25);border-color:#58d5a0}
+details.glossary{margin-top:12px;padding:12px 15px;color:#dce6ff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;font-size:12px;line-height:1.65}details.glossary summary{cursor:pointer;color:#fff;font-weight:750}details.glossary ol,details.glossary ul{margin:6px 0 8px;padding-left:20px}details.glossary li{margin-bottom:5px}
+.step-box{margin-bottom:12px;padding:14px 16px;color:#4b5b75;background:#f4f7fc;border:1px solid #e2e8f2;border-left:4px solid #5274df;border-radius:12px;font-size:12px;line-height:1.65}.step-box.g{border-left-color:#13a878}.step-box.p{border-left-color:#8961e9}.step-box.o{border-left-color:#dd8a37}.step-box ul{margin:5px 0 0;padding-left:20px}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0}.guide-box{min-width:0;padding:14px 15px;color:#475569;background:#f8faff;border:1px solid #e3e9f3;border-radius:13px;font-size:12px;line-height:1.6}.guide-box b{display:block;margin-bottom:5px;color:#263b70;font-size:12.5px}.guide-box.ok{background:#effaf4;border-color:#ccebd8;color:#286044}.guide-box.ok b{color:#17603d}.guide-box.info{background:#eef6ff;border-color:#c8defa}.guide-box.info b{color:#2454a4}.guide-box.err{background:#fff2f2;border-color:#f4caca;color:#8e323b}.guide-box.err b{color:#a52e3b}
+.explain-box{margin-top:12px;padding:15px 17px;color:#475569;background:#f8faff;border:1px solid #e3e9f3;border-left:4px solid #3971e8;border-radius:12px;font-size:12px;line-height:1.65}.explain-box b{color:#263b70}.explain-box.ok{background:#effaf4;border-color:#ccebd8;border-left-color:#13a878}.explain-box.warn{background:#fff8ed;border-color:#f2dfbd;border-left-color:#dd8a37}.explain-box.rej{background:#fff2f2;border-color:#f4caca;border-left-color:#cf3d4e}.explain-box ul{margin:7px 0 0;padding-left:19px}.explain-box li{margin-bottom:5px}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px}.pill{padding:6px 10px;border-radius:999px;font-size:11px;font-weight:750;color:#344466;background:#f1f4fa;border:1px solid #dce3ef}.pill.ok{color:#17603d;background:#e7f8ee;border-color:#bfe7cf}.pill.warn{color:#965b17;background:#fff4dd;border-color:#f2dcae}.pill.err{color:#a52e3b;background:#ffeded;border-color:#f1c6ca}
+.diff-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.diff-card{min-width:0;padding:13px 14px;border-radius:12px;color:#475569;font-size:12px;line-height:1.6;border:1px solid #e0e6f0;background:#fff;overflow-wrap:anywhere}.diff-card.raw{border-left:4px solid #cf3d4e;background:#fff5f5}.diff-card.clean{border-left:4px solid #13a878;background:#f1fbf5}
+.chunk-chip{padding:9px 12px;margin-top:7px;color:#31517f;background:#eef6ff;border:1px solid #c9defb;border-radius:9px;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.ans{padding:16px;color:#24543d;background:#effaf4;border:1px solid #ccebd8;border-left:5px solid #13a878;border-radius:12px;white-space:pre-wrap;font-size:13px;line-height:1.7}.rej{background:#fff2f2;border:1px solid #f4caca;border-left:5px solid #cf3d4e;color:#9b2c2c}
+table{width:100%;margin-top:10px;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid #e2e8f2;border-radius:12px;background:#fff;font-size:12px}th{padding:11px 12px;color:#fff;background:#263f83;text-align:left;font-size:11px;font-weight:750;letter-spacing:.025em;white-space:nowrap}td{padding:9px 11px;color:#39465e;border-bottom:1px solid #edf1f6;border-right:1px solid #edf1f6;vertical-align:top}tr:last-child td{border-bottom:0}td:last-child,th:last-child{border-right:0}table tr:nth-child(even){background:#fafbfe}
+pre.pr{max-height:230px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;padding:15px 16px;color:#a9c9ff;background:#101a2d;border:1px solid #253653;border-radius:13px;box-shadow:inset 0 2px 7px rgba(0,0,0,.18);font:12px/1.7 Consolas,monospace}
+#log{min-height:110px;height:145px;overflow:auto;padding:15px 16px;color:#8cf0bd;background:#101a2d;border:1px solid #253653;border-radius:13px;box-shadow:inset 0 2px 7px rgba(0,0,0,.18);font:12px/1.7 Consolas,monospace;white-space:pre-wrap}
+.hint{margin-top:5px;color:#687790;font-size:12px;line-height:1.55}
+.ac-wrap{position:relative;min-width:0}.ac-input-row{display:flex;gap:7px;align-items:stretch}.ac-input-row input{flex:1;min-width:0}.b-sm{min-height:34px;padding:7px 11px;border-radius:8px;font-size:11px;line-height:1}
+.ac-list{position:absolute;top:100%;left:0;right:0;z-index:60;min-width:290px;max-height:270px;overflow-y:auto;margin-top:6px;background:#fff;border:1px solid #cbd7ee;border-radius:12px;box-shadow:0 18px 36px rgba(23,32,51,.16)}.ac-item{padding:10px 12px;color:#273653;border-bottom:1px solid #edf1f7;cursor:pointer;font-size:12px;transition:background .12s}.ac-item:last-child{border-bottom:0}.ac-item:hover,.ac-item.active{background:#eef3ff;color:#2445b5}.ac-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.ac-meta{color:#8190a8;font:11px Consolas,monospace;white-space:nowrap}.ac-sub{margin-top:3px;color:#718096;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ac-tag{display:inline-block;padding:2px 7px;border-radius:999px;color:#344466;background:#edf2f7;font-size:10px;font-weight:750}.ac-tag.new{color:#17603d;background:#e4f8ed}.ac-tag.edit{color:#965b17;background:#fff2d8}.id-status{min-height:17px;margin-top:4px;color:#718096;font-size:11px}.id-status.new{color:#17603d;font-weight:650}.id-status.edit{color:#965b17;font-weight:650}
+#ragAns,#topDocsOut,#inspOut{min-width:0;max-width:100%}#topDocsOut table,#inspOut table{min-width:650px}
+::selection{color:#172033;background:#c9d6ff}::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#bdc8dc;border:2px solid #f5f7fb;border-radius:999px}::-webkit-scrollbar-thumb:hover{background:#98a8c4}
+@media(max-width:900px){body{padding:17px 13px 35px}.c{padding:21px;border-radius:16px}.row>div{flex:1 1 220px!important}.diff-grid{grid-template-columns:1fr}.guide-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.ac-list{min-width:100%}}
+@media(max-width:600px){body{padding:10px 9px 25px}.c{padding:16px;margin-bottom:13px;border-radius:14px}h1{font-size:22px}h2{font-size:16px;align-items:flex-start}.row{gap:9px}.row>div{flex:1 1 100%!important;width:100%!important}button{width:100%;min-height:42px}.b-sm{min-height:34px}.guide-grid{grid-template-columns:1fr}.flow-step{font-size:10px}.pill-row{gap:6px}#log{height:155px;font-size:11px}.ac-list{min-width:0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+</style></head><body>
+
+<div class="c">
+  <h1>FIREBASE HYBRID VECTOR SEARCH &amp; ENTERPRISE MINI-RAG (Retrieval-Augmented Generation) PORTAL</h1>
+  <div class="sub">
+    <b>S1 Sistem Informasi Unipdu</b> &bull; Minggu 13 &bull; Milestone 4<br>
+    Document Chunking &bull; PII (<i>Personally Identifiable Information</i>) Scrubbing sesuai UU PDP (Undang-Undang Pelindungan Data Pribadi) &bull; Vector Store (<code>vector_ulasan_pelanggan</code>) &bull; Hybrid Search + Cosine Similarity &bull; Grounded RAG + Audit (<code>_rag_query_logs</code>)
+  </div>
+
+  <div class="story-box">
+    <b>💡 Inti Praktikum (Sesuai 6 Konsep Slide Presentasi Minggu 13):</b>
+    Agar analis bisa bertanya memakai bahasa sehari-hari pada teks keluhan pelanggan tanpa AI (<i>Artificial Intelligence</i>) mengarang jawaban (<i>halusinasi</i>) dan tanpa membocorkan data pribadi, sistem menjalankan:
+    (1) <b>Document Chunking</b> (pecah teks panjang dengan <i>overlap</i>),
+    (2) <b>PII Scrubbing &amp; Text Embeddings</b> (sensor data pribadi lalu ubah teks jadi vektor angka),
+    (3) <b>Cosine Similarity &amp; Hybrid Search</b> (filter tabel DWH/ML + peringkat kemiripan makna; Exact KNN di browser, HNSW / Firestore <code>findNearest</code> di skala jutaan dokumen), dan
+    (4) <b>Grounded RAG</b> yang wajib menyertakan sitasi dokumen serta mencatat audit ke Cloud Firestore.
+    <div class="flow-pills">
+      <span class="flow-step" id="fp-idx">1️⃣ PII Scrub &amp; Index 30 Korpus</span>
+      <span class="flow-step" id="fp-add">2️⃣ Uji Chunking &amp; PII (Panel 1)</span>
+      <span class="flow-step" id="fp-rag">3️⃣ Hybrid Search &amp; RAG (Panel 2)</span>
+      <span class="flow-step" id="fp-anti">4️⃣ Uji Anti-Halusinasi (Panel 2)</span>
+      <span class="flow-step" id="fp-insp">5️⃣ Inspeksi Audit Firestore (Panel 3)</span>
+    </div>
+  </div>
+
+  <details class="glossary">
+    <summary>📋 Petunjuk Penggunaan Lengkap, Cara Membaca Skor &amp; Kamus Singkatan (Klik untuk buka/tutup)</summary>
+    <div style="margin-top:8px">
+      <b>A. Cara Membaca Skor &amp; Konsep Kunci:</b>
+      <ul>
+        <li><b>Document Chunking &amp; Overlap:</b> Dokumen panjang dipecah jadi beberapa potongan (<i>chunks</i>) dengan irisan tumpang tindih (<i>overlap</i>) agar makna kalimat di perbatasan potongan tidak hilang.</li>
+        <li><b>Skor Cosine Similarity (Matematis <code>-1.00</code> s.d. <code>+1.00</code>, untuk teks/mode lokal <code>0.00</code> s.d. <code>1.00</code>):</b> Makin mendekati <code>1.00</code>, makin mirip maknanya. Panduan praktis: <code>&ge; 0.70</code> (Sangat Kuat), <code>0.45&ndash;0.69</code> (Kuat/Sinonim Cocok), <code>0.35&ndash;0.44</code> (Cukup Relevan), <code>&lt; minScore</code> (Ditolak).</li>
+        <li><b>Exact KNN vs. HNSW Indexing:</b> Pada 30–50 dokumen lab, browser memakai <b>Exact KNN (<i>K-Nearest Neighbors</i>)</b> dengan mengecek semua kandidat. Pada skala jutaan dokumen di industri, dipakai indeks graf cepat <b>HNSW (<i>Hierarchical Navigable Small World</i>)</b> / <b>ANN (<i>Approximate Nearest Neighbor</i>)</b> atau <b>Cloud Firestore Vector Search (<code>findNearest</code>)</b>.</li>
+        <li><b>Embedding Model Lineage Guard:</b> Dokumen dan pertanyaan wajib memakai model vektor yang sama. Jika ganti Mode 1 &harr; Mode 2, klik ulang tombol <b>🚀 1. PII Scrub + Index 30 Korpus</b>.</li>
+      </ul>
+      <b>B. Kamus Singkatan Lengkap (Selaras dengan Slide 23):</b>
+      <ul>
+        <li><code>RAG</code> = <i>Retrieval-Augmented Generation</i> &bull; <code>LLM</code> = <i>Large Language Model</i> &bull; <code>AI</code> = <i>Artificial Intelligence</i> &bull; <code>ML</code> = <i>Machine Learning</i>.</li>
+        <li><code>HNSW</code> = <i>Hierarchical Navigable Small World</i> &bull; <code>KNN</code> = <i>K-Nearest Neighbors</i> &bull; <code>ANN</code> = <i>Approximate Nearest Neighbor</i>.</li>
+        <li><code>PII</code> = <i>Personally Identifiable Information</i> &bull; <code>UU PDP</code> = Undang-Undang Pelindungan Data Pribadi &bull; <code>NIK</code> = Nomor Induk Kependudukan &bull; <code>HP</code> = <i>Handphone</i>.</li>
+        <li><code>DWH</code> = <i>Data Warehouse</i> &bull; <code>RFM</code> = <i>Recency, Frequency, Monetary</i> &bull; <code>VIP</code> = <i>Very Important Person</i> &bull; <code>NK</code> = <i>Natural Key</i>.</li>
+        <li><code>API</code> = <i>Application Programming Interface</i> &bull; <code>JSON</code> = <i>JavaScript Object Notation</i> &bull; <code>HTTP</code> = <i>Hypertext Transfer Protocol</i> &bull; <code>SQL</code> = <i>Structured Query Language</i>.</li>
+        <li><code>QRIS</code> = <i>Quick Response Code Indonesian Standard</i> &bull; <code>CS</code> = <i>Customer Service</i> &bull; <code>SOP</code> = <i>Standard Operating Procedure</i> &bull; <code>ID</code> = <i>Identifier</i>.</li>
+      </ul>
+    </div>
+  </details>
+
+  <div class="row" style="margin-top:12px">
+    <div style="flex:1.4;min-width:210px">
+      <label>Project ID (Identifier) Firebase Anda</label>
+      <input type="text" id="pid" value="dwh-unipdu-4124031">
+    </div>
+    <div style="flex:1.3;min-width:210px">
+      <label>Mode Embedding &amp; Mesin RAG (Retrieval-Augmented Generation)</label>
+      <select id="modeSel" onchange="onModeChange()">
+        <option value="local" selected>Mode 1: Local Semantic Vectorizer (Gratis, 48 Dimensi, Tanpa API Key)</option>
+        <option value="gemini">Mode 2: Live Gemini API (text-embedding-004 + gemini-2.5-flash)</option>
+      </select>
+    </div>
+    <div style="flex:1.3;min-width:210px">
+      <label>Gemini API Key (Opsional &mdash; Sesi Browser Saja, Jangan Commit ke GitHub!)</label>
+      <input type="password" id="gKey" placeholder="Kosongkan jika pakai Mode 1 (Lokal)...">
+    </div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button class="b4" onclick="seedAndIndex30Docs()">🚀 1. PII Scrub + Index 30 Korpus Ulasan ke Firestore</button>
+    <button class="b1" onclick="loadVectorStore()">📥 2. Muat Vector Store dari Firestore</button>
+    <span id="vecStatus" style="font-size:13px;font-weight:bold;color:#2b6cb0">Vector Store: Belum dimuat. Klik tombol langkah 1 atau 2.</span>
+  </div>
+  <div id="indexExplain" class="explain-box" style="display:none"></div>
+</div>
+
+<div class="c">
+  <h2>Panel 1: Tambah / Perbarui Dokumen (Uji Document Chunking, PII Scrubbing &amp; Real-Time Vector Indexing)</h2>
+  <div class="step-box g">
+    <b>🧭 Petunjuk Panel 1:</b> Gunakan <b>pencarian dinamis (<i>autocomplete</i>)</b> pada ID Ulasan &amp; ID Pelanggan, lalu uji dua fitur utama sekaligus: (a) <b>PII Scrubbing</b> (sensor otomatis NIK 16 digit, No. HP <code>08xxx</code>, &amp; email) dan (b) <b>Document Chunking</b> (memecah teks panjang &gt; 180 karakter menjadi beberapa potongan dengan <i>overlap</i> 40 karakter).
+  </div>
+  <div class="row" style="align-items:start">
+    <div class="ac-wrap" id="nIdWrap" style="flex:1.2;min-width:210px">
+      <label>ID (Identifier) Ulasan &mdash; Cari / Baru</label>
+      <div class="ac-input-row">
+        <input type="text" id="nId" value="ULS-031" placeholder="Cari ULS-xxx atau ketik ID baru..." autocomplete="off" onfocus="openReviewDropdown(false)" oninput="onReviewInput()" onkeydown="handleReviewKey(event)">
+        <button type="button" class="b6 b-sm" onclick="toggleReviewDropdown()" title="Cari atau pilih ID Ulasan">▾</button>
+      </div>
+      <div id="nIdBadge" class="id-status new">✨ ID Baru — akan dibuat sebagai dokumen baru</div>
+      <div id="nIdDrop" class="ac-list" hidden></div>
+    </div>
+    <div class="ac-wrap" id="nCidWrap" style="flex:1.4;min-width:230px">
+      <label>ID (Identifier) Pelanggan &mdash; Cari Dinamis</label>
+      <div class="ac-input-row">
+        <input type="text" id="nCid" value="CUST-ML-01" placeholder="Cari ID, nama, provinsi, atau segmen RFM..." autocomplete="off" onfocus="openCustDropdown(false)" oninput="onCustInput()" onkeydown="handleCustKey(event)">
+        <button type="button" class="b6 b-sm" onclick="toggleCustDropdown()" title="Cari atau pilih ID Pelanggan">▾</button>
+      </div>
+      <div id="nCidBadge" class="id-status">Jawa Timur • VIP Champions</div>
+      <div id="nCidDrop" class="ac-list" hidden></div>
+    </div>
+    <div style="flex:1;min-width:160px">
+      <label>Provinsi</label>
+      <select id="nProv"><option>Jawa Timur</option><option>Jawa Tengah</option><option>Jawa Barat</option><option value="DKI Jakarta">DKI (Daerah Khusus Ibukota) Jakarta</option></select>
+    </div>
+    <div style="flex:1.1;min-width:185px">
+      <label>Segmen RFM (Recency, Frequency, Monetary)</label>
+      <select id="nSeg"><option value="VIP Champions">VIP (Very Important Person) Champions</option><option value="Loyal Regulars">Loyal Regulars</option><option value="At-Risk / Dormant">At-Risk / Dormant</option></select>
+    </div>
+    <div style="width:100px">
+      <label>Rating (1&ndash;5)</label>
+      <input type="number" id="nRat" value="1" min="1" max="5">
+    </div>
+  </div>
+  <div style="margin-top:10px">
+    <label>Teks Ulasan / Dokumen Panjang (Bisa sisipkan NIK 16 digit, No. HP 08xxx, atau email untuk uji sensor PII):</label>
+    <textarea id="nTxt">Paket laptop datang penyok parah, hubungi saya di 081234567890 atau NIK 3517012345678901 segera!</textarea>
+  </div>
+  <div class="row" style="margin-top:8px;align-items:center">
+    <label style="display:inline-flex;align-items:center;gap:6px;font-weight:normal;margin:0;padding:7px 11px;background:#ebf8ff;border:1px solid #90cdf4;border-radius:6px">
+      <input type="checkbox" id="useChunk"> <b>Aktifkan Document Chunking</b> (pecah teks &gt; 180 karakter dengan <i>overlap</i> 40 karakter)
+    </label>
+    <button type="button" class="b6" onclick="fillLongChunkSample()">📄 Isi Contoh Teks Panjang + PII (Uji Chunking)</button>
+    <button type="button" class="b2" onclick="addSingleReview()">➕ Scrub PII, Chunk &amp; Index ke Firestore</button>
+  </div>
+  <div id="singleExplain" class="explain-box" style="display:none"></div>
+</div>
+
+<div class="c">
+  <h2>Panel 2: Hybrid Search (Filter Terstruktur DWH + Cosine Similarity) &amp; Grounded RAG Q&amp;A (Question &amp; Answer)</h2>
+  <div class="guide-grid" style="margin-top:0">
+    <div class="guide-box info"><b>1️⃣ Pre-Filter Terstruktur (DWH &amp; ML)</b>Menyaring kandidat ulasan berdasarkan atribut Data Warehouse (Provinsi &amp; Rating) dan hasil klaster Machine Learning (Segmen RFM) sebelum menghitung kemiripan vektor.</div>
+    <div class="guide-box ok"><b>2️⃣ Cosine Similarity &amp; Ambang <code>minScore</code></b>Mengukur kedekatan makna (termasuk sinonim kata). Hanya dokumen dengan skor <code>&ge; minScore</code> yang lolos menjadi Top-3 bukti.</div>
+    <div class="guide-box err"><b>3️⃣ Grounded RAG &amp; Anti-Halusinasi</b>Jawaban wajib menyertakan sitasi <code>[DOC-x / ULS-xxx]</code>. Jika 0 dokumen lolos ambang batas, sistem menolak mengarang jawaban.</div>
+  </div>
+
+  <div class="row">
+    <div style="flex:1;min-width:165px"><label>Filter DWH: Provinsi</label><select id="fProv"><option value="">Semua Provinsi</option><option>Jawa Timur</option><option>Jawa Tengah</option><option>Jawa Barat</option><option value="DKI Jakarta">DKI Jakarta</option></select></div>
+    <div style="flex:1;min-width:155px"><label>Filter DWH: Rating Maks.</label><select id="fRat"><option value="">Semua Rating</option><option value="2">&le; 2 (Komplain)</option><option value="3">&le; 3</option><option value="5">Semua (1&ndash;5)</option></select></div>
+    <div style="flex:1;min-width:185px"><label>Filter ML: Segmen RFM</label><select id="fSeg"><option value="">Semua Segmen</option><option value="VIP Champions">VIP Champions</option><option value="Loyal Regulars">Loyal Regulars</option><option value="At-Risk / Dormant">At-Risk / Dormant</option></select></div>
+    <div style="width:165px"><label>Ambang <code>minScore</code></label><input type="number" id="minSc" value="0.35" step="0.05" min="0" max="0.95"></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <div style="flex:3;min-width:260px"><label>Pertanyaan Bahasa Alami Analis Bisnis:</label><input type="text" id="qIn" value="Apa keluhan utama terkait uang belum kembali atau pengembalian dana transaksi?" onkeydown="if(event.key==='Enter'){event.preventDefault();runHybridRag();}"></div>
+    <div><button class="b3" onclick="runHybridRag()">🔎 Jalankan Hybrid Search &amp; Generate RAG</button></div>
+  </div>
+  <div style="margin-top:8px;font-size:12px;line-height:2">
+    <b>Tombol Uji Cepat (Klik untuk mengisi pertanyaan, lalu klik tombol ungu di atas):</b><br>
+    <button class="b6" style="padding:5px 9px;font-size:11.5px" onclick="$('qIn').value='Mengapa banyak komplain kemasan rusak atau barang pecah saat diterima?'">📦 Sinonim Barang Rusak</button>
+    <button class="b6" style="padding:5px 9px;font-size:11.5px" onclick="$('qIn').value='Apakah ada masalah dana refund atau saldo QRIS terpotong?'">💳 Sinonim Refund / QRIS (Quick Response Code Indonesian Standard)</button>
+    <button class="b6" style="padding:5px 9px;font-size:11.5px" onclick="$('qIn').value='Mengapa kurir pengiriman sering terlambat dan molor?'">🚚 Sinonim Kurir Lambat</button>
+    <button class="b5" style="padding:5px 9px;font-size:11.5px" onclick="$('qIn').value='Siapa pemenang Piala Dunia sepak bola tahun 2026?'">🚫 Jebakan Luar Domain (Uji Anti-Halusinasi)</button>
+  </div>
+
+  <div style="margin-top:12px">
+    <label>Jawaban Analitis RAG (Retrieval-Augmented Generation) Terverifikasi (Wajib Sitasi Dokumen):</label>
+    <div id="ragAns" class="ans">Belum ada kueri dijalankan. Muat Vector Store di bagian atas lalu klik tombol ungu.</div>
+  </div>
+  <div id="ragExplain" class="explain-box" style="display:none"></div>
+  <div id="topDocsOut" style="overflow-x:auto;margin-top:10px"></div>
+  <div style="margin-top:10px">
+    <label>Inspeksi Grounded Prompt yang Dikirim ke LLM (Large Language Model):</label>
+    <div class="hint">Menampilkan instruksi utuh (aturan anti-halusinasi + konteks bukti bersih PII + pertanyaan analis) agar dapat diaudit.</div>
+    <pre class="pr" id="promptView">-</pre>
+  </div>
+</div>
+
+<div class="c">
+  <h2>Panel 3: Console Log &amp; Inspektor Audit Cloud Firestore</h2>
+  <div class="step-box o">
+    <b>🔍 Petunjuk Panel 3:</b> Pilih <code>_rag_query_logs</code> untuk melihat bukti audit setiap pertanyaan (termasuk status <code>hallucination_blocked</code>), atau pilih <code>vector_ulasan_pelanggan</code> untuk memeriksa teks bersih PII dan potongan <i>chunk</i> yang tersimpan di Firestore.
+  </div>
+  <div id="log">[READY] Masukkan Project ID Firebase Anda, lalu klik langkah 1 untuk scrub PII &amp; index 30 korpus ulasan ke Cloud Firestore.</div>
+  <div class="row" style="margin-top:10px">
+    <div style="width:410px"><label>Pilih Koleksi Firestore untuk Diaudit:</label><select id="colSel"><option value="_rag_query_logs">_rag_query_logs (Audit Jawaban RAG)</option><option value="vector_ulasan_pelanggan">vector_ulasan_pelanggan (Vector Store Ulasan Bersih PII)</option></select></div>
+    <div><button class="b1" onclick="inspectCol()">🔍 Inspeksi Koleksi</button></div>
+  </div>
+  <div id="inspExplain" class="explain-box" style="display:none"></div>
+  <div id="inspOut" style="overflow-x:auto"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id), pid = () => $("pid").value.trim();
+const BASE = p => `https://firestore.googleapis.com/v1/projects/${p}/databases/(default)/documents`;
+const docId = v => String(v).replace(/[\/\s]+/g, "_");
+const rn = (p, c, id) => `projects/${p}/databases/(default)/documents/${c}/${id}`;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const log = m => { const b = $("log"); b.textContent += `\n[${new Date().toLocaleTimeString()}] ${m}`; b.scrollTop = b.scrollHeight; };
+const toF = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v == null ? {nullValue:null} : typeof v === "boolean" ? {booleanValue:v} : Number.isInteger(v) ? {integerValue:String(v)} : typeof v === "number" ? {doubleValue:v} : {stringValue:String(v)}]));
+const fromF = d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, "integerValue" in v ? parseInt(v.integerValue, 10) : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue : "nullValue" in v ? null : v.stringValue]));
+const upd = (p, c, id, o) => ({ update: { name: rn(p, c, docId(id)), fields: toF(o) } });
+const markDone = id => { const el = $(id); if (el) el.classList.add("done"); };
+
+let VEC_DOCS = [];
+
+// 1. DOCUMENT CHUNKING DENGAN OVERLAP (Sesuai Slide 7 & 10)
+function chunkTextWithOverlap(text, maxChars = 180, overlap = 40) {
+  const clean = String(text || "").trim();
+  if (clean.length <= maxChars) return [clean];
+  const chunks = []; let start = 0;
+  while (start < clean.length) {
+    chunks.push(clean.slice(start, start + maxChars).trim());
+    if (start + maxChars >= clean.length) break;
+    start += Math.max(20, maxChars - overlap);
+  }
+  return chunks;
+}
+
+function fillLongChunkSample() {
+  $("nId").value = computeNextUlasanId();
+  $("useChunk").checked = true;
+  $("nTxt").value = "Keluhan panjang pelanggan VIP: Pertama, kemasan kardus monitor datang penyok parah karena bubble wrap terlalu tipis saat dikirim kurir ekspedisi ke Surabaya. Kedua, saat saya membatalkan pesanan tambahan lewat QRIS, saldo terpotong dua kali dan dana refund belum balik hingga 5 hari kerja. Mohon CS segera hubungi nomor 081234567890 atau email rina.vip@mail.com dengan NIK 3578012345678901.";
+  updateIdStatusBadges();
+}
+
+// 2. PII SCRUBBING (Sesuai UU PDP No. 27 Tahun 2022)
+function scrubPII(text) {
+  return String(text || "")
+    .replace(/\b\d{16}\b/g, "[REDACTED_NIK]")
+    .replace(/\b(\+62|62|0)8\d{8,11}\b/g, "[REDACTED_PHONE]")
+    .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[REDACTED_EMAIL]");
+}
+
+function detectPIITypes(text) {
+  const s = String(text || ""), found = [];
+  const niks = s.match(/\b\d{16}\b/g) || [], phones = s.match(/\b(\+62|62|0)8\d{8,11}\b/g) || [], emails = s.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
+  if (niks.length) found.push(`${niks.length} NIK (Nomor Induk Kependudukan) &rarr; <code>[REDACTED_NIK]</code>`);
+  if (phones.length) found.push(`${phones.length} Nomor HP (Handphone) &rarr; <code>[REDACTED_PHONE]</code>`);
+  if (emails.length) found.push(`${emails.length} Alamat Email &rarr; <code>[REDACTED_EMAIL]</code>`);
+  return found;
+}
+
+// 3. TEXT EMBEDDINGS (Mode Lokal 48 Dimensi: 12 Gugus Konsep Sinonim + 36 Hash Fitur Kata)
+const CONCEPT_GROUPS = [
+  ["rusak","hancur","pecah","penyok","retak","bocor","sobek","kemasan","kardus","bubble","packing","cacat"],
+  ["refund","uang","dana","saldo","balik","kembali","pengembalian","potong","terpotong","double","ganda","batal"],
+  ["lambat","telat","terlambat","molor","lama","kurir","ekspedisi","kirim","pengiriman","nyasar","tertahan","gudang"],
+  ["qris","bayar","pembayaran","transfer","va","virtual","ewallet","gagal","verifikasi","transaksi"],
+  ["laptop","monitor","mouse","keyboard","charger","baterai","layar","panas","error","mati","performa"],
+  ["bagus","puas","mantap","cepat","rapi","aman","ramah","original","sesuai","rekomendasi","terbaik"],
+  ["cs","admin","respon","balas","layanan","bantuan","tiket","komplain","keluhan","sopan","jutek"],
+  ["diskon","promo","voucher","kupon","mahal","murah","harga","potongan","cashback"],
+  ["garansi","klaim","tukar","retur","ganti","service","servis"],
+  ["stok","kosong","habis","salah","warna","tipe","ukuran","beda","keliru"],
+  ["aplikasi","app","login","crash","lemot","loading","checkout","keranjang"],
+  ["vip","loyal","langganan","sering","member","prioritas"]
+];
+
+function localSemanticEmbed(text) {
+  const words = String(text || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(w => w.length > 1);
+  const vec = new Array(48).fill(0);
+  words.forEach(w => {
+    CONCEPT_GROUPS.forEach((grp, gi) => { if (grp.some(kw => w.includes(kw) || kw.includes(w))) vec[gi] += 2.2; });
+    let h = 0; for (let i = 0; i < w.length; i++) h = (h * 31 + w.charCodeAt(i)) % 36;
+    vec[12 + h] += 0.4;
+  });
+  const norm = Math.sqrt(vec.reduce((s, v) => s + v * v, 0)) || 1;
+  return vec.map(v => Number((v / norm).toFixed(4)));
+}
+
+async function getEmbedding(text) {
+  const mode = $("modeSel").value, key = $("gKey").value.trim();
+  if (mode === "gemini" && key) {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/text-embedding-004:embedContent?key=${encodeURIComponent(key)}`, {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ model: "models/text-embedding-004", content: { parts: [{ text }] } })
+    });
+    if (!res.ok) throw new Error(`Gemini Embed HTTP ${res.status}`);
+    return { model: "gemini:text-embedding-004", values: (await res.json()).embedding.values };
+  }
+  return { model: "local:semantic-synonym-48d", values: localSemanticEmbed(text) };
+}
+
+// 4. COSINE SIMILARITY
+function cosineSim(a, b) {
+  if (!a || !b || a.length !== b.length) return 0;
+  let d = 0, na = 0, nb = 0;
+  for (let i = 0; i < a.length; i++) { d += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
+  return (na && nb) ? d / (Math.sqrt(na) * Math.sqrt(nb)) : 0;
+}
+
+function onModeChange() {
+  $("minSc").value = $("modeSel").value === "gemini" ? "0.55" : "0.35";
+  log(`Mode diubah ke ${$("modeSel").value === "gemini" ? "Live Gemini API (minScore=0.55)" : "Local Semantic Vectorizer 48D (minScore=0.35)"}. Klik Langkah 1 untuk re-indexing jika berpindah mode.`);
+}
+
+async function listAll(coll) {
+  const rows = []; let tok = "";
+  do {
+    const res = await fetch(`${BASE(pid())}/${coll}?pageSize=300${tok ? "&pageToken=" + encodeURIComponent(tok) : ""}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status} saat membaca ${coll}`);
+    const j = await res.json(); (j.documents || []).forEach(d => rows.push(fromF(d)));
+    tok = j.nextPageToken || "";
+  } while (tok);
+  return rows;
+}
+async function commit(writes) {
+  for (let i = 0; i < writes.length; i += 400) {
+    const res = await fetch(`${BASE(pid())}:commit`, { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ writes: writes.slice(i, i + 400) }) });
+    if (!res.ok) throw new Error(`HTTP ${res.status} saat commit`);
+  }
+}
+
+const CORPUS_30 = [
+  ["ULS-001","CUST-ML-01","Jawa Timur",1,"VIP Champions","Kemasan kardus penyok parah dan layar monitor retak saat barang diterima dari kurir."],
+  ["ULS-002","CUST-ML-02","Jawa Timur",2,"VIP Champions","Saldo QRIS saya terpotong dua kali saat checkout, tolong proses pengembalian uang segera! Hubungi 081234567890."],
+  ["ULS-003","CUST-ML-03","Jawa Timur",1,"VIP Champions","Barang hancur karena bubble wrap terlalu tipis, sangat kecewa dengan packing gudang Surabaya."],
+  ["ULS-004","CUST-ML-04","DKI Jakarta",5,"VIP Champions","Pengiriman super cepat, laptop original, packing kayu sangat aman dan rapi."],
+  ["ULS-005","CUST-ML-05","Jawa Barat",2,"VIP Champions","Pesanan sudah dibatalkan tetapi dana belum balik ke rekening saya selama 5 hari kerja."],
+  ["ULS-006","CUST-ML-06","Jawa Timur",2,"Loyal Regulars","Ekspedisi sangat molor, paket tertahan di gudang transit Sidoarjo lebih dari 4 hari."],
+  ["ULS-007","CUST-ML-07","Jawa Tengah",1,"Loyal Regulars","Saya minta retur dan tukar unit baru karena charger laptop mati total sejak dibuka."],
+  ["ULS-008","CUST-ML-08","DKI Jakarta",4,"Loyal Regulars","Kualitas mouse wireless bagus dan responsif, hanya saja kurir agak telat sehari."],
+  ["ULS-009","CUST-ML-09","Jawa Barat",1,"Loyal Regulars","Dana transaksi gagal bayar lewat virtual account masih belum dikembalikan, NIK saya 3273012345678901 email budi.test@mail.com."],
+  ["ULS-010","CUST-ML-10","Jawa Timur",5,"Loyal Regulars","Admin CS sangat ramah membantu klaim voucher diskon dan pengiriman lancar."],
+  ["ULS-011","CUST-ML-11","Jawa Tengah",2,"Loyal Regulars","Paket datang dalam keadaan kardus sobek dan sudut keyboard pecah."],
+  ["ULS-012","CUST-ML-12","DKI Jakarta",2,"Loyal Regulars","Kurir salah alamat nyasar ke kelurahan sebelah sehingga pengiriman terlambat."],
+  ["ULS-013","CUST-ML-13","Jawa Timur",1,"At-Risk / Dormant","Proses refund sangat berbelit-belit, uang pesanan batal tidak kunjung kembali."],
+  ["ULS-014","CUST-ML-14","Jawa Barat",1,"At-Risk / Dormant","Aplikasi sering crash dan force close ketika mencoba bayar pakai QRIS."],
+  ["ULS-015","CUST-ML-15","Jawa Timur",2,"At-Risk / Dormant","Barang yang dikirim keliru tipe warna, stok kosong tapi tidak dikonfirmasi admin."],
+  ["ULS-016","CUST-ML-16","Jawa Tengah",1,"At-Risk / Dormant","Pengiriman lama sekali sampai 9 hari baru tiba di Semarang, kurir tidak bisa dihubungi."],
+  ["ULS-017","CUST-ML-17","DKI Jakarta",3,"At-Risk / Dormant","Produk sesuai deskripsi namun harga kurang bersaing jika tanpa kupon promo."],
+  ["ULS-018","CUST-ML-18","Jawa Timur",1,"At-Risk / Dormant","Layar laptop bergaris dan dus penyok parah saat diserahkan kurir ekspedisi."],
+  ["ULS-019","CUST-ML-19","Jawa Barat",4,"At-Risk / Dormant","Keyboard mekanikal mantap dan awet, respon CS cukup cepat membantu garansi."],
+  ["ULS-020","CUST-ML-20","Jawa Timur",1,"At-Risk / Dormant","Pembayaran QRIS terpotong ganda dan tiket komplain belum dibalas selama 3 hari."],
+  ["ULS-021","CUST-ML-01","Jawa Timur",5,"VIP Champions","Belanja kedua kalinya, kali ini packing sangat aman dan pengiriman tepat waktu."],
+  ["ULS-022","CUST-ML-02","Jawa Timur",2,"VIP Champions","Kurir datang terlalu malam dan paket tertahan lama di hub logistik Surabaya."],
+  ["ULS-023","CUST-ML-03","Jawa Tengah",5,"VIP Champions","Sangat puas dengan pelayanan prioritas member VIP dan kualitas produk original."],
+  ["ULS-024","CUST-ML-04","DKI Jakarta",2,"VIP Champions","Klaim garansi resmi membutuhkan waktu tunggu servis yang terlalu lama."],
+  ["ULS-025","CUST-ML-05","Jawa Barat",5,"VIP Champions","Cashback promo langsung masuk dan kualitas monitor tajam sesuai ekspektasi."],
+  ["ULS-026","CUST-ML-06","Jawa Timur",1,"Loyal Regulars","Tutup kemasan produk bocor dan basah merusak bagian kotak luar."],
+  ["ULS-027","CUST-ML-07","Jawa Tengah",4,"Loyal Regulars","Barang bagus dan berfungsi normal, cuma aplikasi sedikit lemot saat login."],
+  ["ULS-028","CUST-ML-08","DKI Jakarta",1,"Loyal Regulars","Uang pembatalan transaksi kartu debit belum kembali padahal sudah 7 hari."],
+  ["ULS-029","CUST-ML-09","Jawa Barat",5,"Loyal Regulars","Rekomendasi terbaik, barang cepat sampai dan sesuai gambar katalog."],
+  ["ULS-030","CUST-ML-10","Jawa Timur",2,"Loyal Regulars","Ekspedisi molor tiga hari dari estimasi awal sehingga jadwal kerja terganggu."]
+];
+
+function renderIndexExplain(sourceAction, docs) {
+  const box = $("indexExplain");
+  if (!docs.length) {
+    box.style.display = "block"; box.className = "explain-box warn";
+    box.innerHTML = `<b>⚠️ Vector Store Kosong:</b> Koleksi <code>vector_ulasan_pelanggan</code> pada proyek <code>${esc(pid())}</code> masih 0 dokumen. Klik tombol oranye <b>🚀 1. PII Scrub + Index 30 Korpus</b> terlebih dahulu.`;
+    return;
+  }
+  const mod = docs[0].embedding_model || "-", dim = docs[0].embedding_dim || "-";
+  const scrubbedDocs = docs.filter(d => d.pii_scrubbed);
+  const chunkedDocs = docs.filter(d => (Number(d.chunk_total) || 1) > 1);
+  box.style.display = "block"; box.className = "explain-box ok";
+  box.innerHTML = `
+    <b>✅ Penjelasan Hasil ${esc(sourceAction)}:</b>
+    <div class="pill-row">
+      <span class="pill ok">Total Terindeks: ${docs.length} Dokumen/Chunk</span>
+      <span class="pill warn">Disensor PII (UU PDP): ${scrubbedDocs.length} Dokumen</span>
+      <span class="pill">Hasil Document Chunking: ${chunkedDocs.length} Potongan</span>
+      <span class="pill">Model Vektor: ${esc(mod)} (${esc(dim)} Dimensi)</span>
+    </div>
+    <ul>
+      <li><b>Kepatuhan UU PDP:</b> Dokumen mengandung data pribadi (${scrubbedDocs.map(d => `<code>${esc(d.ulasan_id)}</code>`).join(", ") || "belum ada"}) telah disensor menjadi <code>[REDACTED_...]</code> sebelum dibuatkan vektor.</li>
+      <li><b>Langkah Berikutnya:</b> Uji <b>Document Chunking &amp; PII Scrubbing</b> di Panel 1, lalu jalankan <b>Hybrid Search &amp; RAG</b> di Panel 2.</li>
+    </ul>`;
+}
+
+async function seedAndIndex30Docs() {
+  try {
+    const P = pid(), now = new Date().toISOString();
+    log(`Memulai PII Scrubbing & Vector Indexing untuk ${CORPUS_30.length} dokumen...`);
+    let piiCount = 0; const writes = [];
+    for (const [id, cid, prov, rat, seg, rawTxt] of CORPUS_30) {
+      const cleanTxt = scrubPII(rawTxt);
+      if (cleanTxt !== rawTxt) piiCount++;
+      const emb = await getEmbedding(cleanTxt);
+      writes.push(upd(P, "vector_ulasan_pelanggan", id, {
+        ulasan_id: id, parent_ulasan_id: id, chunk_index: 1, chunk_total: 1,
+        id_pelanggan_nk: cid, nama_provinsi: prov, rating: rat, segmen_rfm: seg,
+        teks_ulasan: cleanTxt, pii_scrubbed: cleanTxt !== rawTxt,
+        embedding_model: emb.model, embedding_dim: emb.values.length,
+        embedding_json: JSON.stringify(emb.values), indexed_at: now
+      }));
+    }
+    await commit(writes);
+    log(`INDEXING SELESAI: 30 dokumen tersimpan ke vector_ulasan_pelanggan (${piiCount} dokumen dibersihkan dari PII).`);
+    markDone("fp-idx");
+    await loadVectorStore("PII Scrubbing & Indexing 30 Korpus");
+  } catch (e) { log("ERROR Indexing: " + e.message); }
+}
+
+async function loadVectorStore(actionLabel) {
+  try {
+    VEC_DOCS = await listAll("vector_ulasan_pelanggan");
+    const mod = VEC_DOCS.length ? VEC_DOCS[0].embedding_model : "-";
+    $("vecStatus").textContent = `Vector Store Siap: ${VEC_DOCS.length} dokumen/chunk terindeks (Model: ${mod})`;
+    log(`VECTOR STORE LOADED: ${VEC_DOCS.length} dokumen/chunk (Model: ${mod}).`);
+    if (VEC_DOCS.length) markDone("fp-idx");
+    rebuildDynamicChoices();
+    renderIndexExplain(actionLabel || "Pemuatan Vector Store dari Firestore", VEC_DOCS);
+  } catch (e) { log("ERROR Muat Vector: " + e.message); }
+}
+
+async function addSingleReview() {
+  try {
+    const P = pid(), idVal = $("nId").value.trim(), cidVal = $("nCid").value.trim(), segVal = $("nSeg").value || "VIP Champions";
+    if (!idVal || !cidVal) throw new Error("ID Ulasan dan ID Pelanggan tidak boleh kosong.");
+    const rawTxt = $("nTxt").value, cleanTxt = scrubPII(rawTxt), piiFindings = detectPIITypes(rawTxt);
+    const useChunk = $("useChunk").checked;
+    const chunks = useChunk ? chunkTextWithOverlap(cleanTxt, 180, 40) : [cleanTxt];
+    const now = new Date().toISOString(), writes = [], savedIds = [];
+    let embModel = "", embDim = 0;
+
+    for (let i = 0; i < chunks.length; i++) {
+      const cId = chunks.length === 1 ? idVal : `${idVal}_c${i + 1}`;
+      const emb = await getEmbedding(chunks[i]);
+      embModel = emb.model; embDim = emb.values.length; savedIds.push(cId);
+      writes.push(upd(P, "vector_ulasan_pelanggan", cId, {
+        ulasan_id: cId, parent_ulasan_id: idVal, chunk_index: i + 1, chunk_total: chunks.length,
+        id_pelanggan_nk: cidVal, nama_provinsi: $("nProv").value, rating: parseInt($("nRat").value, 10) || 1,
+        segmen_rfm: segVal, teks_ulasan: chunks[i], pii_scrubbed: cleanTxt !== rawTxt,
+        embedding_model: emb.model, embedding_dim: emb.values.length,
+        embedding_json: JSON.stringify(emb.values), indexed_at: now
+      }));
+    }
+    await commit(writes);
+    log(`SIMPAN ULASAN OK (${savedIds.join(", ")}): ${chunks.length} chunk tersimpan bersih PII.`);
+    markDone("fp-add");
+
+    const box = $("singleExplain");
+    box.style.display = "block"; box.className = "explain-box ok";
+    const chunkHtml = chunks.length > 1
+      ? `<div style="margin-top:8px"><b>✂️ Hasil Document Chunking (${chunks.length} Potongan dengan Overlap 40 Karakter):</b>${chunks.map((ch, idx) => `<div class="chunk-chip"><b>${esc(savedIds[idx])}</b> (${ch.length} kar.): "${esc(ch)}"</div>`).join("")}</div>`
+      : `<div class="hint">ℹ️ Teks disimpan sebagai 1 dokumen utuh (<code>${esc(savedIds[0])}</code>). Centang <b>Aktifkan Document Chunking</b> dan klik <b>Isi Contoh Teks Panjang</b> untuk menguji pemecahan dokumen.</div>`;
+
+    box.innerHTML = `
+      <b>🛡️ Penjelasan Hasil PII Scrubbing, Document Chunking &amp; Vector Indexing:</b>
+      <div class="diff-grid">
+        <div class="diff-card raw"><b>Teks Asli (Masukan):</b><br>"${esc(rawTxt)}"</div>
+        <div class="diff-card clean"><b>Teks Bersih PII (Sebelum Embedding):</b><br>"${esc(cleanTxt)}"</div>
+      </div>
+      ${chunkHtml}
+      <ul>
+        <li><b>Deteksi PII (UU PDP):</b> ${piiFindings.length ? piiFindings.join("; ") : "Tidak ada NIK/HP/Email yang perlu disensor."}</li>
+        <li><b>Vektor Tersimpan:</b> ${chunks.length} vektor &times; <b>${embDim} dimensi</b> (model <code>${esc(embModel)}</code>) disimpan ke <code>vector_ulasan_pelanggan</code>.</li>
+      </ul>`;
+    await loadVectorStore("Sinkronisasi Vector Store setelah Tambah/Chunk Dokumen");
+  } catch (e) { log("ERROR Tambah Ulasan: " + e.message); }
+}
+
+function scoreLabel(sc) {
+  if (sc >= 0.7) return "Sangat Kuat (makna sangat cocok)";
+  if (sc >= 0.45) return "Kuat (sinonim / topik utama cocok)";
+  if (sc >= 0.35) return "Cukup Relevan (di atas ambang minimum)";
+  return "Lemah (di bawah ambang relevansi)";
+}
+
+async function runHybridRag() {
+  try {
+    if (!VEC_DOCS.length) await loadVectorStore();
+    if (!VEC_DOCS.length) throw new Error("Vector Store kosong! Klik langkah 1 terlebih dahulu.");
+    const q = $("qIn").value.trim(), fProv = $("fProv").value, fRat = $("fRat").value ? parseInt($("fRat").value, 10) : null, fSeg = $("fSeg").value;
+    const minSc = parseFloat($("minSc").value) || 0.35;
+    const qEmb = await getEmbedding(q), docMod = VEC_DOCS[0].embedding_model;
+    if (docMod !== qEmb.model) throw new Error(`EMBEDDING MISMATCH! Dokumen memakai '${docMod}', sedangkan kueri memakai '${qEmb.model}'. Klik langkah 1 untuk re-indexing!`);
+
+    const filtered = VEC_DOCS.filter(d => (!fProv || d.nama_provinsi === fProv) && (!fRat || Number(d.rating) <= fRat) && (!fSeg || d.segmen_rfm === fSeg));
+    const allScored = filtered.map(d => ({ ...d, score: Number(cosineSim(qEmb.values, JSON.parse(d.embedding_json)).toFixed(4)) })).sort((a, b) => b.score - a.score);
+    const highestRawScore = allScored.length ? allScored[0].score : 0;
+    const scored = allScored.filter(d => d.score >= minSc).slice(0, 3);
+
+    const ctx = scored.map((d, i) => `[DOC-${i+1} | ${d.ulasan_id} | ${d.id_pelanggan_nk} | ${d.nama_provinsi} | ${d.segmen_rfm} | Rating: ${d.rating} | Cosine: ${d.score}]\n"${d.teks_ulasan}"`).join("\n\n");
+    const prompt = `Anda adalah Asisten Analis Data Enterprise.\nATURAN MUTLAK:\n1. Jawab HANYA berdasarkan KONTEKS DOKUMEN INTERNAL di bawah.\n2. Wajib cantumkan sitasi [DOC-1 / ULS-xxx] di setiap poin.\n3. Jika tidak ada konteks relevan, jawab tepat: "Data tidak ditemukan pada dokumen Lakehouse saat ini."\n\nKONTEKS DOKUMEN INTERNAL:\n${ctx || "(KOSONG - Tidak ada dokumen lolos ambang minScore)"}\n\nPERTANYAAN ANALIS: ${q}\nJAWABAN TERVERIFIKASI:`;
+    $("promptView").textContent = prompt;
+
+    let answer = "", rejected = false;
+    const engineUsed = ($("modeSel").value === "gemini" && $("gKey").value.trim()) ? "Live Gemini API (gemini-2.5-flash)" : "Grounded Local RAG (Mode 1 Lokal)";
+    if (!scored.length) {
+      rejected = true;
+      answer = `🚫 ANTI-HALUSINASI AKTIF: Data tidak ditemukan pada dokumen Lakehouse saat ini (0 dokumen lolos ambang Cosine Similarity ≥ ${minSc} dengan filter aktif). Sistem menolak mengarang jawaban.`;
+      markDone("fp-anti");
+    } else if ($("modeSel").value === "gemini" && $("gKey").value.trim()) {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent($("gKey").value.trim())}`, {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1 } })
+      });
+      if (!res.ok) throw new Error(`Gemini Generate HTTP ${res.status}`);
+      answer = (await res.json()).candidates?.[0]?.content?.parts?.[0]?.text || "Tidak ada respons teks dari Gemini.";
+      markDone("fp-rag");
+    } else {
+      const avgRat = (scored.reduce((s, d) => s + Number(d.rating), 0) / scored.length).toFixed(1);
+      answer = `✅ RINGKASAN ANALITIS TERVERIFIKASI (Grounded Local RAG • ${scored.length} Dokumen Bukti, Rata-rata Rating ${avgRat}/5):\n\n` +
+        scored.map((d, i) => `${i+1}. [DOC-${i+1} / ${d.ulasan_id}] (${d.nama_provinsi}, ${d.segmen_rfm}, Rating ${d.rating}, Skor Cosine ${d.score}): "${d.teks_ulasan}"`).join("\n") +
+        `\n\n📌 Rekomendasi Tindak Lanjut: Prioritaskan investigasi operasional berdasarkan ${scored.length} bukti tiket di atas pada wilayah/segmen yang terfilter.`;
+      markDone("fp-rag");
+    }
+
+    $("ragAns").className = rejected ? "ans rej" : "ans";
+    $("ragAns").textContent = answer;
+    $("topDocsOut").innerHTML = scored.length
+      ? `<b>Top-${scored.length} Dokumen Hasil Hybrid Search (dari ${filtered.length} kandidat pre-filter):</b><table><tr><th>Rank</th><th>ID Ulasan</th><th>Provinsi</th><th>Segmen RFM</th><th>Rating</th><th>Cosine Score</th><th>Teks Ulasan (Bersih PII)</th></tr>${scored.map((d,i) => `<tr><td><b>DOC-${i+1}</b></td><td><b>${esc(d.ulasan_id)}</b></td><td>${esc(d.nama_provinsi)}</td><td>${esc(d.segmen_rfm)}</td><td>${d.rating}</td><td><b style="color:#276749">${d.score}</b></td><td>${esc(d.teks_ulasan)}</td></tr>`).join("")}</table>`
+      : `<i style="color:#9b2c2c">0 dokumen melampaui ambang minScore (${minSc}). Skor tertinggi di kandidat pre-filter hanya ${highestRawScore}.</i>`;
+
+    const activeFilters = [fProv ? `Provinsi=${esc(fProv)}` : "Semua Provinsi", fRat ? `Rating &le; ${fRat}` : "Semua Rating", fSeg ? `Segmen=${esc(fSeg)}` : "Semua Segmen"].join(" &bull; ");
+    const expBox = $("ragExplain");
+    expBox.style.display = "block"; expBox.className = rejected ? "explain-box rej" : "explain-box ok";
+    expBox.innerHTML = `
+      <b>${rejected ? "🛡️ Guardrail Anti-Halusinasi Aktif (Jawaban Ditolak Secara Jujur)" : "📊 Penjelasan Proses Hybrid Search &amp; Grounded RAG:"}</b>
+      <div class="pill-row">
+        <span class="pill">Total Korpus: ${VEC_DOCS.length}</span>
+        <span class="pill">Lolos Pre-Filter DWH/ML: ${filtered.length}</span>
+        <span class="pill ${scored.length ? "ok" : "err"}">Lolos minScore (&ge; ${minSc}): ${scored.length} (Top-3)</span>
+        <span class="pill ${rejected ? "err" : "ok"}">Cosine Tertinggi: ${highestRawScore}</span>
+      </div>
+      <ul>
+        <li><b>Tahap 1 (Pre-Filter DWH/ML):</b> Filter (${activeFilters}) menyisakan <b>${filtered.length}</b> kandidat dari ${VEC_DOCS.length} dokumen.</li>
+        <li><b>Tahap 2 (Pencarian Vektor &amp; Indeks):</b> Skor <i>Cosine Similarity</i> tertinggi adalah <b>${highestRawScore}</b> (${scoreLabel(highestRawScore)}). Di skala lab browser memakai <b>Exact KNN</b>; di skala jutaan dokumen produksi memakai indeks graf <b>HNSW</b> / <b>Cloud Firestore Vector Search (<code>findNearest</code>)</b>.</li>
+        <li><b>Tahap 3 (Grounded RAG &mdash; ${esc(engineUsed)}):</b> ${rejected ? `0 dokumen mencapai ambang <code>minScore = ${minSc}</code> sehingga AI dilarang mengarang.` : `${scored.length} dokumen bukti teratas dimasukkan ke <i>Grounded Prompt</i> dan wajib dikutip sebagai sitasi.`}</li>
+        <li><b>Tahap 4 (Audit Otomatis):</b> Seluruh hasil &amp; status <code>hallucination_blocked = ${rejected}</code> direkam ke <code>_rag_query_logs</code>.</li>
+      </ul>`;
+
+    await commit([upd(pid(), "_rag_query_logs", "RAG_" + Date.now(), {
+      question: q, filters: `prov=${fProv||"ALL"}, maxRat=${fRat||"ALL"}, seg=${fSeg||"ALL"}`,
+      embedding_model: qEmb.model, min_score: minSc, retrieved_ids: scored.map(d => d.ulasan_id).join(", ") || "NONE",
+      top_score: scored.length ? scored[0].score : 0, hallucination_blocked: rejected,
+      answer_preview: answer.slice(0, 260), queried_at: new Date().toISOString()
+    })]);
+    log(`HYBRID RAG OK: Pre-Filter=${filtered.length}, Top-K=${scored.length}, Log tersimpan ke _rag_query_logs.`);
+  } catch (e) { log("ERROR RAG: " + e.message); }
+}
+
+async function inspectCol() {
+  try {
+    const c = $("colSel").value, rows = await listAll(c), expBox = $("inspExplain");
+    if (!rows.length) {
+      $("inspOut").innerHTML = "<i>Koleksi kosong.</i>";
+      expBox.style.display = "block"; expBox.className = "explain-box warn";
+      expBox.innerHTML = `<b>ℹ️ Koleksi <code>${esc(c)}</code> kosong.</b> Jalankan proses pada Panel 1/2 terlebih dahulu.`;
+      return;
+    }
+    markDone("fp-insp");
+    const cols = [...new Set(rows.flatMap(r => Object.keys(r)))].filter(k => k !== "embedding_json");
+    $("inspOut").innerHTML = `<table><tr>${cols.map(k => `<th>${esc(k)}</th>`).join("")}</tr>${rows.map(r => `<tr>${cols.map(k => `<td>${esc(r[k])}</td>`).join("")}</tr>`).join("")}</table>`;
+    expBox.style.display = "block"; expBox.className = "explain-box ok";
+    if (c === "_rag_query_logs") {
+      const blocked = rows.filter(r => r.hallucination_blocked === true).length;
+      expBox.innerHTML = `<b>📋 Audit <code>_rag_query_logs</code> (${rows.length} Riwayat):</b> <b>${rows.length - blocked} kueri</b> terjawab berbasis bukti &amp; <b>${blocked} kueri</b> diblokir oleh anti-halusinasi (<code>hallucination_blocked=true</code>).`;
+    } else {
+      const piiCnt = rows.filter(r => r.pii_scrubbed === true).length;
+      expBox.innerHTML = `<b>📦 Audit <code>vector_ulasan_pelanggan</code> (${rows.length} Dokumen/Chunk):</b> <b>${piiCnt} dokumen</b> telah dibersihkan dari PII (<code>[REDACTED_*]</code>). Kolom <code>embedding_json</code> disembunyikan di tabel agar rapi namun tetap tersimpan utuh di Firestore.`;
+    }
+  } catch (e) { log("ERROR Inspektor: " + e.message); }
+}
+
+// AUTOCOMPLETE DINAMIS ID ULASAN & ID PELANGGAN
+let REVIEW_CHOICES = [], CUSTOMER_CHOICES = [], EXTRA_CUST_MAP = new Map(), DYN_SYNCED_PID = "";
+let REV_ACTIVE_IDX = -1, REV_USE_FILTER = false, CUST_ACTIVE_IDX = -1, CUST_USE_FILTER = false;
+
+function ensureSelectOption(selEl, val) {
+  if (!selEl || !val || [...selEl.options].some(o => o.value === val)) return;
+  const opt = document.createElement("option"); opt.value = val; opt.textContent = val; selEl.appendChild(opt);
+}
+function computeNextUlasanId() {
+  let maxNum = 30;
+  REVIEW_CHOICES.forEach(r => { const m = String(r.parent_ulasan_id || r.ulasan_id || "").match(/^ULS-(\d+)/i); if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10)); });
+  return `ULS-${String(maxNum + 1).padStart(3, "0")}`;
+}
+function rebuildDynamicChoices() {
+  const srcReviews = VEC_DOCS.length
+    ? VEC_DOCS.map(d => ({ ulasan_id: d.ulasan_id, parent_ulasan_id: d.parent_ulasan_id || d.ulasan_id, id_pelanggan_nk: d.id_pelanggan_nk, nama_provinsi: d.nama_provinsi, rating: Number(d.rating) || 1, segmen_rfm: d.segmen_rfm || "VIP Champions", teks_ulasan: d.teks_ulasan || "", source: "Firestore" }))
+    : CORPUS_30.map(([id, cid, prov, rat, seg, txt]) => ({ ulasan_id: id, parent_ulasan_id: id, id_pelanggan_nk: cid, nama_provinsi: prov, rating: rat, segmen_rfm: seg, teks_ulasan: scrubPII(txt), source: "Korpus Bawaan" }));
+  REVIEW_CHOICES = [...srcReviews].sort((a, b) => String(a.ulasan_id).localeCompare(String(b.ulasan_id), undefined, { numeric: true }));
+  const cMap = new Map(); EXTRA_CUST_MAP.forEach((v, k) => cMap.set(k, { ...v }));
+  srcReviews.forEach(r => {
+    const cid = r.id_pelanggan_nk; if (!cid) return;
+    const prev = cMap.get(cid) || { id: cid, name: "", prov: "", seg: "", reviewCount: 0, source: r.source };
+    cMap.set(cid, { id: cid, name: prev.name || "", prov: r.nama_provinsi || prev.prov || "", seg: r.segmen_rfm || prev.seg || "", reviewCount: (prev.reviewCount || 0) + 1, source: prev.source === "DWH / ML Firestore" ? prev.source : r.source });
+  });
+  CUSTOMER_CHOICES = [...cMap.values()].sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+  srcReviews.forEach(r => { ensureSelectOption($("nProv"), r.nama_provinsi); ensureSelectOption($("fProv"), r.nama_provinsi); ensureSelectOption($("nSeg"), r.segmen_rfm); ensureSelectOption($("fSeg"), r.segmen_rfm); });
+  updateIdStatusBadges();
+  if (!$("nIdDrop").hidden) renderReviewDropdown(REV_USE_FILTER);
+  if (!$("nCidDrop").hidden) renderCustDropdown(CUST_USE_FILTER);
+}
+async function ensureDynamicChoicesLoaded() {
+  const curPid = pid(); if (!curPid || DYN_SYNCED_PID === curPid) return;
+  DYN_SYNCED_PID = curPid;
+  try {
+    const [vecRows, dimCustRows, rfmRows, onRows] = await Promise.all([
+      VEC_DOCS.length ? Promise.resolve(VEC_DOCS) : listAll("vector_ulasan_pelanggan").catch(() => []),
+      listAll("dbt_dim_pelanggan").catch(() => []), listAll("ml_clusters_rfm").catch(() => []), listAll("feature_online_customer_latest").catch(() => [])
+    ]);
+    if (!VEC_DOCS.length && vecRows.length) { VEC_DOCS = vecRows; $("vecStatus").textContent = `Vector Store Siap: ${VEC_DOCS.length} dokumen/chunk (Model: ${VEC_DOCS[0].embedding_model || "-"})`; }
+    const nextExtra = new Map();
+    const upsertCust = (id, patch) => { if (!id) return; const prev = nextExtra.get(id) || { id, name: "", prov: "", seg: "", reviewCount: 0, source: "DWH / ML Firestore" }; nextExtra.set(id, { ...prev, name: patch.name || prev.name, prov: patch.prov || prev.prov, seg: patch.seg || prev.seg, source: "DWH / ML Firestore" }); };
+    dimCustRows.forEach(c => upsertCust(c.id_pelanggan_nk, { name: c.nama_pelanggan, prov: c.nama_provinsi }));
+    rfmRows.forEach(c => upsertCust(c.id_pelanggan_nk, { seg: c.segmen_rfm || c.cluster_label || c.nama_segmen }));
+    onRows.forEach(c => upsertCust(c.id_pelanggan_nk, {}));
+    EXTRA_CUST_MAP = nextExtra; rebuildDynamicChoices();
+  } catch (_) { DYN_SYNCED_PID = ""; }
+}
+function updateIdStatusBadges() {
+  const idVal = $("nId").value.trim(), revMatch = REVIEW_CHOICES.find(r => r.ulasan_id.toLowerCase() === idVal.toLowerCase()), idBadge = $("nIdBadge");
+  if (!idVal) { idBadge.className = "id-status"; idBadge.textContent = "Ketik ID baru atau pilih dari daftar"; }
+  else if (revMatch) { idBadge.className = "id-status edit"; idBadge.textContent = `✏️ Sudah ada (${revMatch.source}) — simpan akan memperbarui dokumen ini`; }
+  else { idBadge.className = "id-status new"; idBadge.textContent = "✨ ID Baru — akan dibuat sebagai dokumen baru"; }
+  const cidVal = $("nCid").value.trim(), custMatch = CUSTOMER_CHOICES.find(c => c.id.toLowerCase() === cidVal.toLowerCase()), cidBadge = $("nCidBadge");
+  if (!cidVal) { cidBadge.className = "id-status"; cidBadge.textContent = "Ketik ID pelanggan atau cari dari daftar"; }
+  else if (custMatch) { cidBadge.className = "id-status"; cidBadge.textContent = [custMatch.name, custMatch.prov, custMatch.seg, custMatch.reviewCount ? `${custMatch.reviewCount} ulasan` : "belum ada ulasan"].filter(Boolean).join(" • "); }
+  else { cidBadge.className = "id-status new"; cidBadge.textContent = "✨ ID Pelanggan Baru (belum ada di daftar)"; }
+}
+function getFilteredReviews(useFilter) {
+  const q = useFilter ? $("nId").value.trim().toLowerCase() : "", nextId = computeNextUlasanId();
+  const items = [{ __isNew: true, ulasan_id: nextId, meta: "Buat ID Baru Otomatis", sub: "Gunakan ID urutan berikutnya tanpa menimpa dokumen lama" }];
+  const matched = !q ? REVIEW_CHOICES : REVIEW_CHOICES.filter(r => r.ulasan_id.toLowerCase().includes(q) || r.id_pelanggan_nk.toLowerCase().includes(q) || r.nama_provinsi.toLowerCase().includes(q) || r.segmen_rfm.toLowerCase().includes(q) || r.teks_ulasan.toLowerCase().includes(q));
+  return [...items, ...matched];
+}
+function renderReviewDropdown(useFilter) {
+  REV_USE_FILTER = useFilter; const box = $("nIdDrop"), list = getFilteredReviews(useFilter), curVal = $("nId").value.trim();
+  box.innerHTML = list.map((item, idx) => {
+    const isAct = idx === REV_ACTIVE_IDX || (!useFilter && REV_ACTIVE_IDX === -1 && !item.__isNew && item.ulasan_id === curVal);
+    if (item.__isNew) return `<div class="ac-item${isAct ? " active" : ""}" data-rev-idx="${idx}"><div class="ac-top"><span><b>➕ ${esc(item.ulasan_id)}</b> <span class="ac-tag new">ID BARU OTOMATIS</span></span><span class="ac-meta">${esc(item.meta)}</span></div><div class="ac-sub">${esc(item.sub)}</div></div>`;
+    return `<div class="ac-item${isAct ? " active" : ""}" data-rev-idx="${idx}"><div class="ac-top"><span><b>${esc(item.ulasan_id)}</b> <span class="ac-tag edit">ISI / EDIT</span></span><span class="ac-meta">${esc(item.id_pelanggan_nk)} • ★${item.rating}</span></div><div class="ac-sub">${esc(item.nama_provinsi)} (${esc(item.segmen_rfm)}) — "${esc(item.teks_ulasan)}"</div></div>`;
+  }).join("");
+  box.hidden = false;
+}
+function openReviewDropdown(useFilter) { REV_ACTIVE_IDX = -1; renderReviewDropdown(useFilter); ensureDynamicChoicesLoaded(); }
+function toggleReviewDropdown() { const b = $("nIdDrop"); if (b.hidden) { $("nId").focus(); openReviewDropdown(false); } else b.hidden = true; }
+function onReviewInput() { updateIdStatusBadges(); openReviewDropdown(true); }
+function selectReviewItem(item) {
+  if (!item) return; $("nId").value = item.ulasan_id; $("nIdDrop").hidden = true; REV_ACTIVE_IDX = -1;
+  if (!item.__isNew) { $("nCid").value = item.id_pelanggan_nk; ensureSelectOption($("nProv"), item.nama_provinsi); $("nProv").value = item.nama_provinsi; ensureSelectOption($("nSeg"), item.segmen_rfm); $("nSeg").value = item.segmen_rfm; $("nRat").value = item.rating; $("nTxt").value = item.teks_ulasan; }
+  updateIdStatusBadges();
+}
+function handleReviewKey(e) {
+  const b = $("nIdDrop"), list = getFilteredReviews(REV_USE_FILTER);
+  if (e.key === "ArrowDown") { e.preventDefault(); if (b.hidden) openReviewDropdown(false); if (list.length) { REV_ACTIVE_IDX = (REV_ACTIVE_IDX + 1) % list.length; renderReviewDropdown(REV_USE_FILTER); } }
+  else if (e.key === "ArrowUp") { e.preventDefault(); if (!b.hidden && list.length) { REV_ACTIVE_IDX = (REV_ACTIVE_IDX - 1 + list.length) % list.length; renderReviewDropdown(REV_USE_FILTER); } }
+  else if (e.key === "Enter") { e.preventDefault(); if (!b.hidden && REV_ACTIVE_IDX >= 0 && list[REV_ACTIVE_IDX]) selectReviewItem(list[REV_ACTIVE_IDX]); else b.hidden = true; }
+  else if (e.key === "Escape") b.hidden = true;
+}
+function getFilteredCustomers(useFilter) {
+  const q = useFilter ? $("nCid").value.trim().toLowerCase() : "";
+  return !q ? CUSTOMER_CHOICES : CUSTOMER_CHOICES.filter(c => c.id.toLowerCase().includes(q) || (c.name && c.name.toLowerCase().includes(q)) || (c.prov && c.prov.toLowerCase().includes(q)) || (c.seg && c.seg.toLowerCase().includes(q)));
+}
+function renderCustDropdown(useFilter) {
+  CUST_USE_FILTER = useFilter; const b = $("nCidDrop"), list = getFilteredCustomers(useFilter), curVal = $("nCid").value.trim();
+  if (!list.length) { b.innerHTML = `<div class="ac-item" style="color:#22543d;cursor:default">✨ ID Pelanggan baru: <b>${esc(curVal)}</b></div>`; b.hidden = false; CUST_ACTIVE_IDX = -1; return; }
+  b.innerHTML = list.map((c, idx) => {
+    const isAct = idx === CUST_ACTIVE_IDX || (!useFilter && CUST_ACTIVE_IDX === -1 && c.id === curVal);
+    const title = c.name ? `<b>${esc(c.id)}</b> — ${esc(c.name)}` : `<b>${esc(c.id)}</b>`;
+    const meta = [c.prov, c.seg].filter(Boolean).join(" • ") || c.source;
+    const sub = `${c.reviewCount ? `${c.reviewCount} ulasan terindeks` : "Belum ada ulasan"} • Sumber: ${c.source}`;
+    return `<div class="ac-item${isAct ? " active" : ""}" data-cust-idx="${idx}"><div class="ac-top"><span>${title}</span><span class="ac-meta">${esc(meta)}</span></div><div class="ac-sub">${esc(sub)}</div></div>`;
+  }).join("");
+  b.hidden = false;
+}
+function openCustDropdown(useFilter) { CUST_ACTIVE_IDX = -1; renderCustDropdown(useFilter); ensureDynamicChoicesLoaded(); }
+function toggleCustDropdown() { const b = $("nCidDrop"); if (b.hidden) { $("nCid").focus(); openCustDropdown(false); } else b.hidden = true; }
+function onCustInput() { updateIdStatusBadges(); openCustDropdown(true); }
+function selectCustItem(c) { if (!c) return; $("nCid").value = c.id; $("nCidDrop").hidden = true; CUST_ACTIVE_IDX = -1; if (c.prov) { ensureSelectOption($("nProv"), c.prov); $("nProv").value = c.prov; } if (c.seg) { ensureSelectOption($("nSeg"), c.seg); $("nSeg").value = c.seg; } updateIdStatusBadges(); }
+function handleCustKey(e) {
+  const b = $("nCidDrop"), list = getFilteredCustomers(CUST_USE_FILTER);
+  if (e.key === "ArrowDown") { e.preventDefault(); if (b.hidden) openCustDropdown(false); if (list.length) { CUST_ACTIVE_IDX = (CUST_ACTIVE_IDX + 1) % list.length; renderCustDropdown(CUST_USE_FILTER); } }
+  else if (e.key === "ArrowUp") { e.preventDefault(); if (!b.hidden && list.length) { CUST_ACTIVE_IDX = (CUST_ACTIVE_IDX - 1 + list.length) % list.length; renderCustDropdown(CUST_USE_FILTER); } }
+  else if (e.key === "Enter") { e.preventDefault(); if (!b.hidden && CUST_ACTIVE_IDX >= 0 && list[CUST_ACTIVE_IDX]) selectCustItem(list[CUST_ACTIVE_IDX]); else b.hidden = true; }
+  else if (e.key === "Escape") b.hidden = true;
+}
+$("nIdDrop").addEventListener("mousedown", e => { const el = e.target.closest("[data-rev-idx]"); if (!el) return; e.preventDefault(); selectReviewItem(getFilteredReviews(REV_USE_FILTER)[parseInt(el.getAttribute("data-rev-idx"), 10)]); });
+$("nCidDrop").addEventListener("mousedown", e => { const el = e.target.closest("[data-cust-idx]"); if (!el) return; e.preventDefault(); selectCustItem(getFilteredCustomers(CUST_USE_FILTER)[parseInt(el.getAttribute("data-cust-idx"), 10)]); });
+$("pid").addEventListener("input", () => { DYN_SYNCED_PID = ""; EXTRA_CUST_MAP = new Map(); });
+document.addEventListener("click", e => { if (!$("nIdWrap").contains(e.target)) $("nIdDrop").hidden = true; if (!$("nCidWrap").contains(e.target)) $("nCidDrop").hidden = true; });
+rebuildDynamicChoices();
+</script></body></html>
